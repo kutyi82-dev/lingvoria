@@ -57,7 +57,7 @@ export const deB1=advanced('B1',[
 ['b1-pronominal-adverbs','Névmási határozószók – da(r), wo(r)','Névmások','Dolgokra és elvont tartalmakra gyakran da(r) + elöljárószó utal vissza, kérdésben pedig wo(r) + elöljárószó. Személyekhez elöljáró + névmás kell.',
 ['Darauf, daran, darüber: magánhangzó előtt r kerül be.','Damit, davon, dafür: mássalhangzó előtt nincs r.','Worauf wartest du? – Auf wen wartest du? Dolgok és személyek megkülönböztetése.'],
 [['Ich freue mich darauf.','Örülök neki, várom.'],['Woran denkst du?','Mire gondolsz?']],
-['Worauf wartest du? – Auf er.','Worauf wartest du? – Auf den Bus.','Dologra kérdezünk; személyhez auf wen.'],
+['Ich warte daauf.','Ich warte darauf.','Da és magánhangzóval kezdődő elöljáró közé r kerül.'],
 [['Ich warte ___. (arra; auf)','darauf','Da + r + auf.'],['___ denkst du? (mire; an)','Woran','Wo + r + an.'],['Ich bin ___ zufrieden. (azzal; mit)','damit','Da + mit.'],['___ sprichst du? (miről; über)','Worüber','Wo + r + über.'],['Mit ___ sprichst du? (kivel)','wem','Személy: Dativ kérdőnévmás.']],
 ['Das hängt ___ ab. (attól; von)','davon',['darvon','daran'],'Da + von.']],
 ['b1-n-deklination','N-Deklination – gyenge főnevek','Főnevek','Egyes hímnemű főnevek az egyes számú Nominativ kivételével -n/-en végződést kapnak. A főnév nemcsak a névelő révén jelzi az esetet.',
