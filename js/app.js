@@ -1,4 +1,5 @@
 import {catalog,languages,levels,tools} from './content/catalog.js';
+import {searchLessons,comparisons} from './handbook.js';
 import {generate} from './exercises.js';
 import {evaluate} from './evaluation.js';
 import {localDriver,dayKey,metrics,merge,validState} from './state.js';
@@ -18,7 +19,7 @@ const meter=(num,max)=>`<div class="meter" role="progressbar" aria-label="Halad�
 const driver=localDriver({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),removeItem:key=>localStorage.removeItem(key)});
 let local=driver.read(null), data=local.state, language=data.profile.language, uid=null, client, session, recoveryMode=false;
 let onlineProblem='', syncStatus='', syncing=false, syncTimer, pendingSync=false, notification, exercise, flash, currentTool=0, selectedLevel='A1';
-const pages={home:'Áttekintés',map:'Tudástérkép',lesson:'Nyelvtani akadémia',practice:'Gyakorlás',exercise:'Gyakorlás',cards:'Szókártyák',progress:'Fejlődés',profile:'Profil'};
+const pages={home:'Áttekintés',map:'Tudástérkép',handbook:'Nyelvtani kézikönyv',lesson:'Nyelvtani akadémia',practice:'Gyakorlás',exercise:'Gyakorlás',cards:'Szókártyák',progress:'Fejlődés',profile:'Profil'};
 const lessonURL=id=>'#lesson/'+id;
 const exercisesURL=(id,stage)=>'#exercise/'+id+'/'+stage;
 const route=()=>location.hash.slice(1).split('/');
@@ -90,10 +91,10 @@ function lessonCards(lessons,completed){
 }
 const suggested=(lessons,completed)=>lessons.find(l=>!completed.has(l.id))||lessons[0];
 function home(){
-  const m=stat(), lessons=catalog[language].filter(l=>l.level==='A1'), next=suggested(lessons,m.completed), today=m.days.at(-1).seconds, goal=data.profile.goal;
+  const m=stat(), lessons=catalog[language].filter(l=>['A1','A2'].includes(l.level)), next=suggested(lessons,m.completed), today=m.days.at(-1).seconds, goal=data.profile.goal;
   const first=catalog[language][0];
-  return `<section class="hero"><div><p class="eyebrow">${languages[language].toUpperCase()} NYELVTANI AKADÉMIA</p><h1>Értsd a nyelvtant.<br>Használd magabiztosan.</h1><p>Tanulj magyar magyarázatokkal, gyakorolj példamondatokon, és haladj a saját tempódban.</p><div class="actions">${link(lessonURL(next.id),'Ajánlott lecke','primary')}${link(lessonURL(first.id),'A0 előkészítő')}</div></div><div class="orbit" aria-hidden="true"><span class="orbit-core">Aa</span><i class="orb"></i></div></section>
-  <div class="grid section"><section class="card stat">Mai tanulás<strong>${minutes(today)} / ${goal} perc</strong>${meter(today,goal*60)}</section><section class="card stat">Befejezett A1-leckék<strong>${lessons.filter(l=>m.completed.has(l.id)).length} / ${lessons.length}</strong><a class="muted" href="#map">Tudástérkép</a></section><section class="card stat">Célszint<strong>${data.profile.target}</strong><a class="muted" href="#profile">Cél módosítása</a></section></div>
+  return `<section class="hero"><div><p class="eyebrow">${languages[language].toUpperCase()} NYELVTANI AKADÉMIA</p><h1>Értsd a nyelvtant.<br>Használd magabiztosan.</h1><p>Tanulj magyar magyarázatokkal, gyakorolj példamondatokon, és haladj a saját tempódban.</p><div class="actions">${link(lessonURL(next.id),'Ajánlott lecke','primary')}${link(lessonURL(first.id),'A0 előkészítő')}${link('#handbook','Nyelvtani kézikönyv')}</div></div><div class="orbit" aria-hidden="true"><span class="orbit-core">Aa</span><i class="orb"></i></div></section>
+  <div class="grid section"><section class="card stat">Mai tanulás<strong>${minutes(today)} / ${goal} perc</strong>${meter(today,goal*60)}</section><section class="card stat">Befejezett A1–A2 leckék<strong>${lessons.filter(l=>m.completed.has(l.id)).length} / ${lessons.length}</strong><a class="muted" href="#map">Tudástérkép</a></section><section class="card stat">Célszint<strong>${data.profile.target}</strong><a class="muted" href="#profile">Cél módosítása</a></section></div>
   <section class="section"><div class="row between"><h2>Javasolt következő leckék</h2><a href="#map">Összes lecke</a></div>${lessonCards([...lessons.filter(l=>!m.completed.has(l.id)),...lessons.filter(l=>m.completed.has(l.id))].slice(0,3),m.completed)}</section>`;
 }
 function mapView(){
@@ -110,6 +111,20 @@ function lessonView(l){
   <section class="card section"><h2>Példamondatok</h2>${l.examples.map(([example,translation])=>`<div class="example row between"><div><strong lang="${language}">${example}</strong><br><span class="muted">${translation}</span></div>${say(example)}</div>`).join('')}</section>
   <section class="card section"><h2>Gyakori hiba</h2><p><s>${l.mistake[0]}</s></p><p><strong>${l.mistake[1]}</strong></p><p>${l.mistake[2]}</p></section>
   <div class="actions section">${link(exercisesURL(l.id,'practice'),'Gyakorlás','primary')}${link(exercisesURL(l.id,'quiz'),'Leckezáró ellenőrzés')}${link('#cards/'+l.id,'Szókártyák')}</div></div>`;
+}
+function handbook(){
+  return title('Nyelvtani kézikönyv','Keress szabályokra, példákra és nyelvtani fogalmakra. A táblázatok a leckéktől függetlenül is használhatók.')+
+    `<section class="card"><div class="grid two"><label class="field"><span>Keresés a nyelvtanban</span><input id="grammar-search" type="search" placeholder="pl. ${language==='en'?'Present Perfect':'Dativ'}" autocomplete="off"></label><label class="field"><span>Szint</span><select id="grammar-level"><option value="all">Minden elérhető szint</option>${['A0','A1','A2'].map(l=>'<option>'+l+'</option>').join('')}</select></label></div><p id="grammar-count" class="muted" role="status"></p><div id="grammar-results"></div></section>
+    <section class="section"><h2>Összehasonlító táblázatok</h2>${comparisons[language].map(item=>`<details class="card section"><summary><strong>${escape(item.title)}</strong></summary><div class="table-wrap section"><table><thead><tr>${item.headers.map(h=>'<th scope="col">'+escape(h)+'</th>').join('')}</tr></thead><tbody>${item.rows.map(row=>'<tr>'+row.map((v,i)=>i===0?'<th scope="row">'+escape(v)+'</th>':'<td>'+escape(v)+'</td>').join('')+'</tr>').join('')}</tbody></table></div><div class="actions section">${item.links.map(id=>link(lessonURL(id),escape(getLesson(id).title))).join('')}</div></details>`).join('')}</section>`;
+}
+function bindHandbook(){
+  const input=$('grammar-search'),level=$('grammar-level');
+  const update=()=>{
+    const hits=searchLessons(catalog[language],input.value,level.value);
+    $('grammar-count').textContent=hits.length+' találat';
+    $('grammar-results').innerHTML=hits.length?hits.map(l=>`<details class="card section"><summary><strong>${escape(l.title)}</strong> · ${l.level}</summary><p>${escape(l.why)}</p><ul>${l.rules.map(r=>'<li>'+escape(r)+'</li>').join('')}</ul><div class="actions">${link(lessonURL(l.id),'Teljes lecke')}${link(exercisesURL(l.id,'practice'),'Gyakorlás','primary')}</div></details>`).join(''):'<p>Nincs találat. Próbálj rövidebb keresőkifejezést vagy másik szintet.</p>';
+  };
+  input.oninput=update;level.onchange=update;update();
 }
 function practice(){
   return title('Gyakorlás','Minden leckénél választhatsz gyakorlást, leckezárót vagy felolvasható kártyákat.')+
@@ -304,9 +319,10 @@ function render(focus=false){
   for(const lang of Object.keys(languages))$(lang).setAttribute('aria-pressed',String(lang===language));
   if(!known){main.innerHTML=title('A lap nem található','A lecke ezen a nyelven nem érhető el.')+link('#map','Tudástérkép','primary');}
   else{
-    const template={home,map:mapView,lesson:()=>lessonView(l),practice,exercise:()=>exerciseView(l,stage),cards:()=>cards(l),progress,profile};
+    const template={home,map:mapView,handbook,lesson:()=>lessonView(l),practice,exercise:()=>exerciseView(l,stage),cards:()=>cards(l),progress,profile};
     main.innerHTML=template[view]();
     if(view==='profile')bindProfile();
+    if(view==='handbook')bindHandbook();
     if(view==='exercise')bindExercise(l,stage);
     if(view==='cards')bindCards(l);
     if(view==='map'){
