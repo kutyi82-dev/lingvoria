@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog} from '../js/content/catalog.js';
-import {lessonStats,learningPlan,adaptiveTasks,placementSummary,latestPlacement} from '../js/adaptive.js';
+import {lessonStats,learningPlan,adaptiveTasks,placementSummary,latestPlacement,latestLevelCheck} from '../js/adaptive.js';
 import {placementTasks} from '../js/placement.js';
 import {findVerbs,verbForms} from '../js/verbs.js';
 import {evaluate} from '../js/evaluation.js';
@@ -45,17 +45,17 @@ test('Tanulási terv a gyenge témát és új leckét ajánlja, figyelembe veszi
   assert.ok(plan.every(s=>['A0','A1'].includes(s.lesson.level)));
   assert.equal(new Set(plan.map(s=>s.lesson.id)).size,plan.length);
 });
-test('Mindkét felmérő 16 egyértelmű kérdés, élő leckeazonosítókkal',()=>{
+test('Mindkét felmérő 40 egyértelmű kérdés, élő leckeazonosítókkal',()=>{
   for(const lang of ['en','de']){
     const tasks=placementTasks(lang,()=>.5);
-    assert.equal(tasks.length,16);
-    for(const level of ['A1','A2'])assert.equal(tasks.filter(t=>t.level===level).length,8);
+    assert.equal(tasks.length,40);
+    for(const level of ['A1','A2','B1','B2'])assert.equal(tasks.filter(t=>t.level===level).length,level.startsWith('A')?8:12);
     for(const t of tasks){
       assert.ok(catalog[lang].some(l=>l.id===t.lesson&&l.level===t.level));
       assert.equal(t.options.filter(o=>evaluate(t,o).status==='correct').length,1);
     }
     const correct=tasks.map(t=>({...t,status:'correct'}));
-    assert.equal(placementSummary(correct).start,'A2 ismétlés / továbblépés');
+    assert.equal(placementSummary(correct).start,'B2 ismétlés / továbblépés');
     assert.equal(placementSummary(correct.map(t=>({...t,status:t.level==='A1'?'incorrect':'correct'}))).start,'A1');
   }
 });
@@ -76,4 +76,38 @@ test('Igeragozó mindkét nyelven, ékezetfüggetlen kereséssel',()=>{
   const sein=findVerbs('de','sein').find(r=>r[0]==='sein');
   assert.deepEqual(verbForms('de',sein).present[1],['du','bist']);
   assert.equal(verbForms('en',findVerbs('en','be').find(r=>r[0]==='be')).present[0][1],'am');
+});
+
+test('Korábbi A1–A2 felmérést megőrizzük, a B1/B2 nem mért szint',()=>{
+  const answers=placementTasks('en',()=>.5).filter(t=>['A1','A2'].includes(t.level)).map(t=>({...t,status:'correct'}));
+  const summary=placementSummary(answers);
+  assert.equal(summary.startLevel,'B1');
+  assert.equal(summary.levels[2].rate,null);
+  assert.equal(summary.levels[3].rate,null);
+  const old=answers.map((a,i)=>event('old'+i,now,[answer('correct')],'en',{lesson:a.lesson,mode:'placement',runId:'old',level:a.level}));
+  assert.equal(latestPlacement(old,'en').startLevel,'B1');
+});
+test('Szintzárók A0–B2, egyértelmű opciók, elkülönített eredmények',()=>{
+  for(const lang of ['en','de'])for(const [level,count] of [['A0',2],['A1',8],['A2',8],['B1',12],['B2',12]]){
+    const tasks=placementTasks(lang,()=>.5,level);
+    assert.equal(tasks.length,count);
+    assert.ok(tasks.every(t=>t.level===level&&catalog[lang].some(l=>l.id===t.lesson&&l.level===level)));
+    for(const t of tasks)assert.equal(t.options.filter(o=>evaluate(t,o).status==='correct').length,1,t.prompt);
+  }
+  assert.deepEqual(placementTasks('en',()=>.5,'C1'),[]);
+  const e=event('a',now,[answer('correct')],'en',{mode:'levelcheck',runId:'check1',level:'A1'});
+  const data={...empty(),events:[e]};
+  assert.ok(validState(data));
+  assert.equal(latestPlacement(data.events,'en'),null);
+  assert.deepEqual(latestLevelCheck(data.events,'en','A1'),{at:now,correct:1,total:1});
+  assert.equal(latestLevelCheck(data.events,'de','A1'),null);
+  assert.equal(latestLevelCheck(data.events,'en','B1'),null);
+  assert.equal(get(data.events).streak,0);
+});
+test('A felmérő szintjavaslata előre sorolja az új haladó leckéket, a gyenge alapokat nem rejti el',()=>{
+  const stats=lessonStats(catalog.en,[event('a',now,[answer('incorrect')])],'en',now);
+  const plan=learningPlan(stats,'B2',5,'B1');
+  assert.equal(plan[0].lesson.id,'be');
+  assert.equal(plan[1].lesson.level,'B1');
+  assert.ok(learningPlan(stats,'A2',5,'B1').every(s=>['A0','A1','A2'].includes(s.lesson.level)));
 });

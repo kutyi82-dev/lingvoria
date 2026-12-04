@@ -39,3 +39,57 @@ de:[
 ['Perfekt','Ich habe gestern gelernt.','Partizip II a mondat végén.'],
 ['Mellékmondat','weil ich Deutsch lerne','Ragozott ige a végén.']],links:['v2','separable','modal','perfect','a2-subordinate']}
 ]};
+
+comparisons.en.push(
+{title:'A 12 hagyományos angol igeidő – azonos igével',headers:['Időviszony','Egyszerű','Folyamatos','Perfect','Perfect Continuous'],rows:[
+['Jelen','I work','I am working','I have worked','I have been working'],
+['Múlt','I worked','I was working','I had worked','I had been working'],
+['Jövő','I will work','I will be working','I will have worked','I will have been working']],links:['b1-ppc','b1-past-perfect','b1-past-contrast','b2-future-perfect','b2-future-perfect-cont']},
+{title:'Feltételes mondatok és időviszonyok',headers:['Típus','Feltétel','Következmény'],rows:[
+['0 – általános igazság','If water reaches 100°C at standard atmospheric pressure,','it boils.'],
+['1 – valós jövő','If I study,','I will pass.'],
+['2 – elképzelt jelen/jövő','If I studied,','I would pass.'],
+['3 – meg nem történt múlt','If I had studied,','I would have passed.'],
+['Vegyes: múlt → jelen','If I had studied,','I would know the answer now.'],
+['Vegyes: jelen → múlt','If I were more careful,','I would not have made that mistake.']],links:['a2-first-conditional','b1-second-conditional','b1-third-conditional','b2-mixed-conditionals']},
+{title:'Szenvedő szerkezetek',headers:['Idő / mód','Aktív példa','Passzív példa'],rows:[
+['Present Simple','They repair it.','It is repaired.'],
+['Past Simple','They repaired it.','It was repaired.'],
+['Present Continuous','They are repairing it.','It is being repaired.'],
+['Present Perfect','They have repaired it.','It has been repaired.'],
+['Modal','They must repair it.','It must be repaired.'],
+['Modal Perfect','They should have repaired it.','It should have been repaired.']],links:['a2-passive','b1-passive','b2-passive']},
+{title:'Módbeli segédigék – bizonyosság és múlt',headers:['Jelentés','Jelen','Múlt'],rows:[
+['Erős következtetés','He must be home.','He must have been home.'],
+['Erős kizárás','He can’t be there.','He can’t have been there.'],
+['Lehetőség','She might know.','She might have known.'],
+['Tanács / utólagos kritika','You should call.','You should have called.']],links:['b1-modals','b2-modal-perfect']},
+{title:'Gerund vagy infinitive – jelentésváltozás',headers:['Ige','-ing','to + ige'],rows:[
+['stop','stop smoking – leszokni','stop to smoke – megállni dohányozni'],
+['remember','remember meeting – emlékezni','remember to meet – nem elfelejteni a találkozót'],
+['try','try restarting – kipróbálni','try to restart – megpróbálni újraindítani']],links:['a2-gerund-infinitive','b1-gerund']}
+);
+comparisons.de.push(
+{title:'Névelők mind a négy esetben',headers:['Eset','Hímnem','Nőnem','Semleges','Többes (határozott)'],rows:[
+['Nominativ','der / ein','die / eine','das / ein','die'],
+['Akkusativ','den / einen','die / eine','das / ein','die'],
+['Dativ','dem / einem','der / einer','dem / einem','den'],
+['Genitiv','des / eines','der / einer','des / eines','der']],links:['articles','acc','dat','b1-genitiv']},
+{title:'Melléknévragozás – gyenge, vegyes (többes: kein/birtokos) és erős',headers:['Eset','Minta','Hímnem','Nőnem','Semleges','Többes'],rows:[
+['Nominativ','határozott','-e','-e','-e','-en'],['Akkusativ','határozott','-en','-e','-e','-en'],['Dativ','határozott','-en','-en','-en','-en'],['Genitiv','határozott','-en','-en','-en','-en'],
+['Nominativ','ein-típus','-er','-e','-es','-en'],['Akkusativ','ein-típus','-en','-e','-es','-en'],['Dativ','ein-típus','-en','-en','-en','-en'],['Genitiv','ein-típus','-en','-en','-en','-en'],
+['Nominativ','névelő nélkül','-er','-e','-es','-e'],['Akkusativ','névelő nélkül','-en','-e','-es','-e'],['Dativ','névelő nélkül','-em','-er','-em','-en'],['Genitiv','névelő nélkül','-en','-er','-en','-er']],links:['a2-adjective','b1-adjective','b1-genitiv']},
+{title:'Vonatkozó névmások',headers:['Eset','Hímnem','Nőnem','Semleges','Többes'],rows:[
+['Nominativ','der','die','das','die'],['Akkusativ','den','die','das','die'],['Dativ','dem','der','dem','denen'],['Genitiv','dessen','deren','dessen','deren']],links:['b1-relative']},
+{title:'Konjunktiv I és II – szerep és idő',headers:['Funkció','Példa','Magyar jelentés'],rows:[
+['Közvetett beszéd','Er sagt, er sei müde.','Azt mondja, hogy fáradt.'],
+['Közvetett, korábbi esemény','Er sagt, er habe gelernt.','Azt mondja, hogy tanult.'],
+['Jelenbeli feltétel','Wenn ich Zeit hätte, käme ich.','Ha lenne időm, eljönnék.'],
+['Múltbeli feltétel','Wenn ich Zeit gehabt hätte, wäre ich gekommen.','Ha lett volna időm, eljöttem volna.']],links:['b1-konjunktiv2','b2-konjunktiv1','b2-konjunktiv2-past','b2-reported']},
+{title:'Passiv – folyamat vagy állapot',headers:['Idő / típus','Folyamat','Állapot'],rows:[
+['Jelen','Die Tür wird geöffnet.','Die Tür ist geöffnet.'],
+['Präteritum','Die Tür wurde geöffnet.','Die Tür war geöffnet.'],
+['Perfekt','Die Tür ist geöffnet worden.','Die Tür ist geöffnet gewesen.']],links:['b1-passiv','b2-passive-contrast']},
+{title:'Kötőszavak és mondatkeretek',headers:['Kötőelem','Példa','Szórend'],rows:[
+['denn','denn ich bin müde','főmondati'],['deshalb','deshalb gehe ich nach Hause','V2'],['obwohl','obwohl ich müde bin','ige a végén'],['nachdem','nachdem ich gegessen hatte','ige a végén'],['weil + kettős infinitivus','weil ich habe arbeiten müssen','ragozott segédige az infinitivusok előtt']],links:['a2-obwohl-deshalb','b1-temporal','b2-connectors','b2-sentence-frame']}
+);

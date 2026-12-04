@@ -97,3 +97,15 @@ A Minijátékok hét módja: Mondatépítő, Nyelvtani detektív, Időutazó (n�
 Motiváció: 10 XP helyes automatikus válaszonként, 20 XP lezárt leckénként (ismételt lezárás is számít), napok sorozata, játékkörök, négy feltételes jelvény és napi 10 helyes válasz kihívás. Az értékek a fiók eseményeiből számítódnak nyelvenként, nem versenyranglista. A jelvények aktuális feltételeket mutatnak, nem állandó trófeák. Nincs új adatbázismigráció; a v1 mentési struktúrát használjuk opcionális mode/runId/game mezőkkel.
 
 Négy új A2 lecke és 28 feladat; összesen 50 lecke. A tananyag továbbra sem teljes CEFR-kurzus, és nem esett át független tanári lektoráláson. Éles teszt: mindkét nyelven keress szót, fordíts meg kártyát, értékeld és ellenőrizd a következő ismétlést, játssz végig egy-egy kört mind a hét módban, ellenőrizd a felolvasást, az XP-t és a két böngészős szinkronizálást. A bejelentkezési és CAPTCHA-kód nem változott.
+
+## 2.0 – Középfokú Nyelvtani Akadémia
+
+A teljes katalógus 98 leckét tartalmaz: nyelvenként 1 A0, 12 A1, 12 A2, 12 B1 és 12 B2 lecke. A 48 új lecke magyar magyarázatot, három szabályt, két fordított példát, egy hibajavítási mintát, két gyakorlófeladatot és négy leckezáró feladatot tartalmaz (összesen 288 feladat). A leckezáró küszöbe 75%, azaz négyből három helyes válasz. A kézikönyvben 18 összehasonlító táblázat és A0–B2 szintszűrés érhető el. A szókincstár 70–70 szócikkre bővült (56 új).
+
+A nyelvtani szintfelmérő 40 kérdés nyelvenként: A1/A2 8–8, B1/B2 12–12. A B1/B2 kérdések különböznek a leckefeladatoktól. 75% alatti első szint vagy a következő még nem mért szint alapján készül a kiindulási javaslat. A korábbi A1–A2 felmérések továbbra is olvashatók; a B1/B2 ilyenkor nincs mérve. A tanulási terv a javasolt szint új leckéit előre sorolhatja, miközben a korábbi gyenge témákat továbbra is ajánlja, és tiszteletben tartja a célszintet.
+
+A Tudástérképről és a Fejlődés oldalról A0–B2 szintzárók indíthatók. A0: két kérdés; A1/A2: nyolc; B1/B2: tizenkettő. A szintzárók a felmérő szintenkénti kérdéseit használják (A0 külön két kérdés), így ismétlésük gyakorlás, nem független vizsga. Az eredmény külön mode=levelcheck eseményekkel mentődik; a 75%-os eredmény nem zárja le a leckéket és nem igazol CEFR-szintet. A Fejlődés oldal szintenként mutatja a befejezett leckéket és a legutóbbi szintzárót.
+
+A meglévő mentések, azonosítók, v1 séma, Supabase és CAPTCHA változatlanok. Nem szükséges SQL-migráció. A tananyag önálló szerzői nyelvtani gyűjtemény, nem teljes akkreditált B2-tanfolyam; független nyelvtanári lektorálás még szükséges. A beszéd, hallásértés, írás és olvasás vizsgaszerű mérése a következő fejlesztés része. A C1 szint továbbra is előkészületben.
+
+Éles teszt: mindkét nyelven nyisd meg a B1/B2 leckéket és a kézikönyvet, végezz el egy leckezárót, szintfelmérőt és szintzárót, ellenőrizd az adaptív tervet, a szókincstárat és a két böngésző közötti mentést.

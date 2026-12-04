@@ -2,7 +2,7 @@ import {catalog,languages,levels,tools} from './content/catalog.js';
 import {searchLessons,comparisons} from './handbook.js';
 import {generate} from './exercises.js';
 import {createStudio} from './studio.js';
-import {lessonStats,learningPlan,adaptiveTasks,placementSummary,latestPlacement} from './adaptive.js';
+import {lessonStats,learningPlan,adaptiveTasks,placementSummary,latestPlacement,latestLevelCheck} from './adaptive.js';
 import {placementTasks} from './placement.js';
 import {findVerbs,verbForms} from './verbs.js';
 import {evaluate} from './evaluation.js';
@@ -31,7 +31,7 @@ const route=()=>location.hash.slice(1).split('/');
 const getLesson=id=>catalog[language].find(item=>item.id===id);
 const stat=()=>metrics(data,language);
 const skills=()=>lessonStats(catalog[language],data.events,language);
-const plan=()=>learningPlan(skills(),data.profile.target);
+const plan=()=>learningPlan(skills(),data.profile.target,5,latestPlacement(data.events,language)?.startLevel??null);
 const difficultyLabel={guided:'Segített',standard:'Normál',challenge:'Haladó'};
 const dateLabel=ms=>new Date(ms).toLocaleDateString('hu-HU');
 function notice(message){
@@ -106,17 +106,18 @@ function lessonCards(lessons,completed){
 }
 const suggested=(lessons,completed)=>lessons.find(l=>!completed.has(l.id))||lessons[0];
 function home(){
-  const m=stat(), lessons=catalog[language].filter(l=>['A1','A2'].includes(l.level)), next=plan()[0]?.lesson||suggested(lessons,m.completed), today=m.days.at(-1).seconds, goal=data.profile.goal;
+  const m=stat(), lessons=catalog[language].filter(l=>['A1','A2','B1','B2'].includes(l.level)), next=plan()[0]?.lesson||suggested(lessons,m.completed), today=m.days.at(-1).seconds, goal=data.profile.goal;
   const first=catalog[language][0];
   return `<section class="hero"><div><p class="eyebrow">${languages[language].toUpperCase()} NYELVTANI AKADÉMIA</p><h1>Értsd a nyelvtant.<br>Használd magabiztosan.</h1><p>Tanulj magyar magyarázatokkal, gyakorolj példamondatokon, és haladj a saját tempódban.</p><div class="actions">${link(lessonURL(next.id),'Ajánlott lecke','primary')}${link(lessonURL(first.id),'A0 előkészítő')}${link('#handbook','Nyelvtani kézikönyv')}${link('#coach','Személyre szabott terv')}${link('#words','Szókincstár')}${link('#games','Minijátékok')}</div></div><div class="orbit" aria-hidden="true"><span class="orbit-core">Aa</span><i class="orb"></i></div></section>
-  <div class="grid section"><section class="card stat">Mai tanulás<strong>${minutes(today)} / ${goal} perc</strong>${meter(today,goal*60)}</section><section class="card stat">Befejezett A1–A2 leckék<strong>${lessons.filter(l=>m.completed.has(l.id)).length} / ${lessons.length}</strong><a class="muted" href="#map">Tudástérkép</a></section><section class="card stat">Célszint<strong>${data.profile.target}</strong><a class="muted" href="#profile">Cél módosítása</a></section></div>
+  <div class="grid section"><section class="card stat">Mai tanulás<strong>${minutes(today)} / ${goal} perc</strong>${meter(today,goal*60)}</section><section class="card stat">Befejezett A1–B2 leckék<strong>${lessons.filter(l=>m.completed.has(l.id)).length} / ${lessons.length}</strong><a class="muted" href="#map">Tudástérkép</a></section><section class="card stat">Célszint<strong>${data.profile.target}</strong><a class="muted" href="#profile">Cél módosítása</a></section></div>
   <section class="section"><div class="row between"><h2>Javasolt következő leckék</h2><a href="#map">Összes lecke</a></div>${lessonCards([...lessons.filter(l=>!m.completed.has(l.id)),...lessons.filter(l=>m.completed.has(l.id))].slice(0,3),m.completed)}</section>`;
 }
 function mapView(){
   const m=stat(), lessons=catalog[language].filter(l=>l.level===selectedLevel), tool=tools[language], item=tool.items[currentTool]||tool.items[0];
+  const lastCheck=latestLevelCheck(data.events,language,selectedLevel);
   const track=levels.map(level=>`<button class="btn" type="button" data-level="${level}" aria-pressed="${level===selectedLevel}">${level}</button>`).join('');
   return title('Tudástérkép','Válassz szintet és leckét. Az útvonal sorrendje ajánlás.')+`<div class="track" role="group" aria-label="Tanulási szintek">${track}</div>
-  <section class="card"><h2>${selectedLevel} · ${lessons.length?languages[language]:'Előkészületben'}</h2>${lessons.length?`<ol class="lesson-list">${lessons.map(l=>`<li><a class="btn" href="${lessonURL(l.id)}"><span>${l.title}</span><span class="muted">${m.completed.has(l.id)?'Befejezve':l.topic}</span></a></li>`).join('')}</ol>`:'<p class="muted">Ehhez a szinthez még nincs közzétett lecke.</p>'}</section>
+  <section class="card"><h2>${selectedLevel} · ${lessons.length?languages[language]:'Előkészületben'}</h2>${lessons.length?`<ol class="lesson-list">${lessons.map(l=>`<li><a class="btn" href="${lessonURL(l.id)}"><span>${l.title}</span><span class="muted">${m.completed.has(l.id)?'Befejezve':l.topic}</span></a></li>`).join('')}</ol><div class="actions">${link('#placement/'+selectedLevel,selectedLevel+' szintzáró','primary')}</div>${lastCheck?`<p class="muted">Utolsó szintzáró: ${lastCheck.correct} / ${lastCheck.total} · ${dateLabel(lastCheck.at)}</p>`:''}`:'<p class="muted">Ehhez a szinthez még nincs közzétett lecke.</p>'}</section>
   <section class="card section"><h2>${tool.title}</h2><div class="track grammar-track" role="group" aria-label="${tool.title}">${tool.items.map(([label],i)=>`<button class="btn" data-tool="${i}" aria-pressed="${i===currentTool}">${label}</button>`).join('')}</div>
   <p class="question structure" lang="${language}">${item[2].split(' | ').map(part=>'<span>'+escape(part)+'</span>').join('')}</p><p>${item[3]}</p><div class="actions">${say(item[2])}${link(lessonURL(item[1]),'Kapcsolódó lecke')}</div></section>`;
 }
@@ -129,7 +130,7 @@ function lessonView(l){
 }
 function handbook(){
   return title('Nyelvtani kézikönyv','Keress szabályokra, példákra és nyelvtani fogalmakra. A táblázatok a leckéktől függetlenül is használhatók.')+
-    `<section class="card"><div class="grid two"><label class="field"><span>Keresés a nyelvtanban</span><input id="grammar-search" type="search" placeholder="pl. ${language==='en'?'Present Perfect':'Dativ'}" autocomplete="off"></label><label class="field"><span>Szint</span><select id="grammar-level"><option value="all">Minden elérhető szint</option>${['A0','A1','A2'].map(l=>'<option>'+l+'</option>').join('')}</select></label></div><p id="grammar-count" class="muted" role="status"></p><div id="grammar-results"></div></section>
+    `<section class="card"><div class="grid two"><label class="field"><span>Keresés a nyelvtanban</span><input id="grammar-search" type="search" placeholder="pl. ${language==='en'?'Present Perfect':'Dativ'}" autocomplete="off"></label><label class="field"><span>Szint</span><select id="grammar-level"><option value="all">Minden elérhető szint</option>${levels.filter(level=>catalog[language].some(l=>l.level===level)).map(l=>'<option>'+l+'</option>').join('')}</select></label></div><p id="grammar-count" class="muted" role="status"></p><div id="grammar-results"></div></section>
     <section class="section"><h2>Összehasonlító táblázatok</h2>${comparisons[language].map(item=>`<details class="card section"><summary><strong>${escape(item.title)}</strong></summary><div class="table-wrap section"><table><thead><tr>${item.headers.map(h=>'<th scope="col">'+escape(h)+'</th>').join('')}</tr></thead><tbody>${item.rows.map(row=>'<tr>'+row.map((v,i)=>i===0?'<th scope="row">'+escape(v)+'</th>':'<td>'+escape(v)+'</td>').join('')+'</tr>').join('')}</tbody></table></div><div class="actions section">${item.links.map(id=>link(lessonURL(id),escape(getLesson(id).title))).join('')}</div></details>`).join('')}</section>`;
 }
 function bindHandbook(){
@@ -147,25 +148,29 @@ function coach(){
   const actions=s=>link(lessonURL(s.lesson.id),'Magyarázat')+link(exercisesURL(s.lesson.id,'adaptive'),'Adaptív gyakorlás','primary');
   return title('Személyre szabott tanulási terv','A korábbi válaszaid alapján. Az ajánlások nyelvenként és fiókonként külön készülnek.')+
   `<div class="grid"><section class="card stat">Esedékes ismétlés<strong>${due.length}</strong></section><section class="card stat">Gyakorlandó témák<strong>${weak.length}</strong></section><section class="card stat">Megerősített témák<strong>${stats.filter(s=>s.mastered).length}</strong></section></div>
-  <section class="card section"><h2>Szintfelmérés</h2><p>${last?'Utolsó felmérés: '+dateLabel(last.at)+' · Javaslat: '+escape(last.start):'Még nincs elvégzett felmérés.'}</p><p class="muted">16 kérdés, A1–A2 nyelvtan. Nem hivatalos nyelvvizsga-minősítés.</p>${link('#placement',last?'Új felmérés':'Szintfelmérő indítása','primary')}</section>
+  <section class="card section"><h2>Szintfelmérés</h2><p>${last?'Utolsó felmérés: '+dateLabel(last.at)+' · Javaslat: '+escape(last.start):'Még nincs elvégzett felmérés.'}</p><p class="muted">40 kérdés, A1–B2 nyelvtan. Nem hivatalos nyelvvizsga-minősítés.</p>${link('#placement',last?'Új felmérés':'Szintfelmérő indítása','primary')}</section>
   <section class="section"><h2>Ajánlott következő lépések</h2><div class="grid">${next.map(s=>`<article class="card">${tag(s.lesson.level+' · '+label(s))}<h3>${escape(s.lesson.title)}</h3><p class="muted">${s.accuracy===null?'Még nincs mérés':Math.round(s.accuracy*100)+'% a legutóbbi válaszokból'} · ${difficultyLabel[s.difficulty]}</p><div class="actions">${actions(s)}</div></article>`).join('')}</div></section>
   <section class="card section"><h2>Ismétlési naptár</h2><p class="muted">A sikeres gyakorlások után 1, 3, 7, 14 vagy 30 napos időköz. Hibás kör után újra 1 nap.</p>${stats.filter(s=>s.dueAt!==null).sort((a,b)=>a.dueAt-b.dueAt).map(s=>`<p class="row between"><a href="${exercisesURL(s.lesson.id,'adaptive')}">${escape(s.lesson.title)}</a><strong>${s.due?'Esedékes':dateLabel(s.dueAt)}</strong></p>`).join('')||'<p>Még nincs ütemezett ismétlés.</p>'}</section>
   <section class="card section"><h2>Nyelvtani kompetenciák</h2><p class="muted">Legfeljebb 12 legutóbbi értékelhető válasz leckénként. A még nem mért tudás nem nulla százalék.</p>${stats.map(s=>`<div class="section"><div class="row between"><a href="${lessonURL(s.lesson.id)}">${escape(s.lesson.title)}</a><strong>${s.accuracy===null?'Nincs adat':Math.round(s.accuracy*100)+'% ('+s.attempts+' válasz)'}</strong></div>${s.accuracy===null?'':meter(Math.round(s.accuracy*100),100)}</div>`).join('')}</section>`;
 }
 function placement(){
-  if(!assessment||assessment.lang!==language)return title('Nyelvtani szintfelmérő','16 önálló kérdés a jelenleg elérhető A1–A2 tananyagból.')+
-    '<section class="card prose"><p>A felmérés során csak a végén kapsz visszajelzést. A szintjavaslat tájékoztató jellegű, nem vizsgálja a beszédet, hallásértést vagy a teljes CEFR-tananyagot.</p><button class="btn primary" id="placement-start">Kezdés</button></section>';
+  const selected=route()[1]||'all', isCheck=selected!=='all';
+  const count=placementTasks(language,()=>.5,selected).length;
+  if(!assessment||assessment.lang!==language||assessment.level!==selected)return title(isCheck?selected+' nyelvtani szintzáró':'Nyelvtani szintfelmérő',count+' kérdés · '+(isCheck?selected:'A1–B2'))+
+    '<section class="card prose"><p>A felmérés során csak a végén kapsz visszajelzést. A szintjavaslat tájékoztató jellegű, nem vizsgálja a beszédet, hallásértést vagy a teljes CEFR-tananyagot.</p>'+(isCheck?'<p>A szintzáró a szintfelmérő szintenkénti kérdéseit használja (A0: 2, A1/A2: 8, B1/B2: 12 kérdés). Legalább 75% a cél; nem hivatalos vizsga, és nem zár le leckéket.</p>':'')+'<button class="btn primary" id="placement-start">Kezdés</button></section>';
   const a=assessment;
   if(a.index===a.tasks.length){
     const summary=placementSummary(a.answers);
-    return title('Szintfelmérő eredménye','Javasolt kiindulás: '+summary.start)+
-      `<section class="card">${summary.levels.map(l=>`<p class="row between"><strong>${l.level}</strong><span>${l.correct} / ${l.total}</span></p>${meter(l.correct,l.total)}`).join('')}<p class="muted">A felmérés nem zár le leckéket automatikusan.</p><div class="actions">${link('#coach','Személyre szabott terv','primary')}<button class="btn" id="placement-start">Új felmérés</button></div></section><section class="card section"><h2>Válaszok és magyarázatok</h2>${a.answers.map(r=>`<div class="error-item"><strong>${escape(r.prompt)}</strong><p>${r.status==='correct'?'Helyes':'Javítandó'} · Válaszod: ${escape(r.input||'Kihagyva')}<br>Megoldás: ${escape(r.expected)}</p><p>${escape(r.why)}</p><a href="${lessonURL(r.lesson)}">Kapcsolódó lecke</a></div>`).join('')}</section>`;
+    const results=isCheck?[{level:selected,total:a.answers.length,correct:a.answers.filter(r=>r.status==='correct').length}]:summary.levels;
+    const passed=isCheck&&results[0].correct/results[0].total>=.75;
+    return title(isCheck?'Szintzáró eredménye':'Szintfelmérő eredménye',isCheck?(passed?'Sikeres gyakorló szintzáró (legalább 75%).':'Még nem érte el a 75%-os célt.'):'Javasolt kiindulás: '+summary.start)+
+      `<section class="card">${results.map(l=>`<p class="row between"><strong>${l.level}</strong><span>${l.total?l.correct+' / '+l.total:'Nincs mérés'}</span></p>${l.total?meter(l.correct,l.total):''}`).join('')}<p class="muted">A felmérés nem zár le leckéket automatikusan.</p><div class="actions">${link('#coach','Személyre szabott terv','primary')}<button class="btn" id="placement-start">Új felmérés</button></div></section><section class="card section"><h2>Válaszok és magyarázatok</h2>${a.answers.map(r=>`<div class="error-item"><strong>${escape(r.prompt)}</strong><p>${r.status==='correct'?'Helyes':'Javítandó'} · Válaszod: ${escape(r.input||'Kihagyva')}<br>Megoldás: ${escape(r.expected)}</p><p>${escape(r.why)}</p><a href="${lessonURL(r.lesson)}">Kapcsolódó lecke</a></div>`).join('')}</section>`;
   }
   const task=a.tasks[a.index];
-  return title('Szintfelmérő',task.level+' · '+(a.index+1)+' / '+a.tasks.length)+`<section class="card prose">${meter(a.index,a.tasks.length)}<p class="question section">${escape(task.prompt)}</p><div class="choice-grid">${task.options.map((o,i)=>`<button class="btn choice" type="button" data-placement="${i}" aria-pressed="${a.selected===i}">${escape(o)}</button>`).join('')}</div><div class="actions section"><button class="btn primary" id="placement-next" ${a.selected===undefined?'disabled':''}>Tovább</button><button class="btn" id="placement-skip">Nem tudom</button></div></section>`;
+  return title(isCheck?'Szintzáró':'Szintfelmérő',task.level+' · '+(a.index+1)+' / '+a.tasks.length)+`<section class="card prose">${meter(a.index,a.tasks.length)}<p class="question section">${escape(task.prompt)}</p><div class="choice-grid">${task.options.map((o,i)=>`<button class="btn choice" type="button" data-placement="${i}" aria-pressed="${a.selected===i}">${escape(o)}</button>`).join('')}</div><div class="actions section"><button class="btn primary" id="placement-next" ${a.selected===undefined?'disabled':''}>Tovább</button><button class="btn" id="placement-skip">Nem tudom</button></div></section>`;
 }
 function bindPlacement(){
-  if($('placement-start'))$('placement-start').onclick=()=>{assessment={lang:language,tasks:placementTasks(language),index:0,answers:[],start:performance.now()};render(true);};
+  if($('placement-start'))$('placement-start').onclick=()=>{const level=route()[1]||'all';assessment={lang:language,level,tasks:placementTasks(language,Math.random,level),index:0,answers:[],start:performance.now()};render(true);};
   if(!$('placement-next'))return;
   const a=assessment,task=a.tasks[a.index];
   for(const control of main.querySelectorAll('[data-placement]'))control.onclick=()=>{
@@ -180,7 +185,7 @@ function bindPlacement(){
       const at=Date.now(),runId=crypto.randomUUID(),seconds=Math.min(7200,Math.max(1,Math.round((performance.now()-a.start)/1000)));
       const events=a.answers.map((r,i)=>{
         const {level,lesson,...answer}=r;
-        return {id:crypto.randomUUID(),lang:a.lang,lesson,level,mode:'placement',runId,kind:'learning',at,day:dayKey(new Date(at)),seconds:Math.floor(seconds/a.answers.length)+(i<seconds%a.answers.length?1:0),completed:false,answers:[answer]};
+        return {id:crypto.randomUUID(),lang:a.lang,lesson,level,mode:a.level==='all'?'placement':'levelcheck',runId,kind:'learning',at,day:dayKey(new Date(at)),seconds:Math.floor(seconds/a.answers.length)+(i<seconds%a.answers.length?1:0),completed:false,answers:[answer]};
       });
       data={...data,events:[...data.events,...events]};save();
     }
@@ -279,6 +284,7 @@ function progress(){
   });
   const targets=topicStats.filter(x=>x.correct<x.results.length).sort((a,b)=>a.correct/a.results.length-b.correct/b.results.length).slice(0,3);
   return title('Fejlődés',languages[language]+' tanulási adatok')+link('#coach','Kompetenciák és ismétlési naptár','primary')+`<div class="grid"><section class="card stat">Befejezett leckék<strong>${m.completed.size}</strong></section><section class="card stat">Gyakorlási idő<strong>${minutes(m.seconds)} perc</strong></section><section class="card stat">Korábbi hibák<strong>${m.errors.length}</strong></section></div>
+  <section class="card section"><h2>Haladás szintenként</h2>${levels.filter(level=>all.some(l=>l.level===level)).map(level=>{const ls=all.filter(l=>l.level===level),n=ls.filter(l=>m.completed.has(l.id)).length,last=latestLevelCheck(data.events,language,level);return `<p class="row between"><strong>${level}</strong><span>${n} / ${ls.length} lecke</span></p>${meter(n,ls.length)}<p class="muted">${last?`Utolsó szintzáró: ${last.correct} / ${last.total}`:"Még nincs szintzáró"} · <a href="#placement/${level}">Szintzáró indítása</a></p>`;}).join("")}</section>
   <section class="card section"><h2>Aktivitás az elmúlt hét napban</h2><div class="bars">${m.days.map(d=>`<div class="bar"><i style="height:${d.seconds/max*100}%" aria-hidden="true"></i><strong>${minutes(d.seconds)} p</strong><span>${d.key.slice(5).replace('-','.')}</span></div>`).join('')}</div></section>
   <section class="card section"><h2>Válaszpontosság az elmúlt hét napban</h2><p class="muted">Értékelhető válaszok aránya; a feladatok nehézsége eltérhet. Üres nap nem számít nullának.</p>${trend.map(d=>`<div class="section"><div class="row between"><span>${d.key.slice(5).replace('-','.')}</span><strong>${d.total?Math.round(d.correct/d.total*100)+'% · '+d.total+' válasz':'Nincs adat'}</strong></div>${d.total?meter(d.correct,d.total):''}</div>`).join('')}</section>
   <div class="grid two section"><section class="card"><h2>Témakörönkénti teljesítmény</h2>${topicStats.map(s=>`<p class="row between"><span>${s.topic}</span><strong>${s.results.length?s.correct+' / '+s.results.length:'Nincs adat'}</strong></p>`).join('')}</section>
@@ -392,7 +398,8 @@ function render(focus=false){
   const view=page||'home';
   const l=getLesson(id);
   const known=Object.hasOwn(pages,view)&&(!['lesson','cards','exercise'].includes(view)||l)&&
-    (view!=='exercise'||['practice','quiz','adaptive'].includes(stage));
+    (view!=='exercise'||['practice','quiz','adaptive'].includes(stage))&&
+    (view!=='placement'||!id||id==='all'||catalog[language].some(l=>l.level===id));
   document.documentElement.lang='hu';
   $('section-label').textContent=known?pages[view]:'A lap nem található';
   $('mode-label').textContent=uid?'Online fiók':'Vendégmód';
