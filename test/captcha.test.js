@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mountCaptcha,submitAuth} from '../js/captcha.js';
+import {mountCaptcha,submitAuth,createTurnstileLoader} from '../js/captcha.js';
 
 function setup(load){
   const host={clientWidth:250},status={},retry={},controls=[{},{},{}];
@@ -76,4 +76,53 @@ test('passes captchaToken to all three Supabase Auth methods',async()=>{
     ['register',{email,password,options:{emailRedirectTo:url,captchaToken}}],
     ['reset',email,{redirectTo:url,captchaToken}]
   ]);
+});
+
+function loaderFixture(timeoutMs=1000){
+  const win={},scripts=[];
+  const doc={
+    createElement(tag){assert.equal(tag,'script');return {remove(){this.removed=true;}};},
+    head:{append(script){scripts.push(script);}}
+  };
+  return {win,scripts,load:createTurnstileLoader(()=>win,()=>doc,timeoutMs)};
+}
+const callbackOf=script=>new URL(script.src).searchParams.get('onload');
+
+test('async loader waits for documented callback, never calls ready, shares the request',async()=>{
+  const {win,scripts,load}=loaderFixture();
+  const promise=load();
+  assert.equal(load(),promise);
+  assert.equal(scripts.length,1);
+  assert.equal(scripts[0].async,true);
+  const callback=callbackOf(scripts[0]);
+  assert.equal(typeof win[callback],'function');
+  win.turnstile={render(){},ready(){assert.fail('async script must not call ready');}};
+  win[callback]();
+  assert.equal(await promise,win.turnstile);
+  assert.equal(win[callback],undefined);
+  assert.equal(await load(),win.turnstile);
+  assert.equal(scripts.length,1);
+});
+
+test('script load failure permits a new request with a distinct callback',async()=>{
+  const {win,scripts,load}=loaderFixture();
+  const first=load(),oldCallback=callbackOf(scripts[0]);
+  scripts[0].onerror();
+  await assert.rejects(first,/failed to load/);
+  assert.equal(scripts[0].removed,true);
+  assert.equal(win[oldCallback],undefined);
+  const second=load(),newCallback=callbackOf(scripts[1]);
+  assert.notEqual(newCallback,oldCallback);
+  win.turnstile={render(){}};
+  win[newCallback]();
+  assert.equal(await second,win.turnstile);
+});
+
+test('missing Cloudflare callback times out instead of hanging',async()=>{
+  const {win,scripts,load}=loaderFixture(10);
+  const promise=load();
+  const callback=callbackOf(scripts[0]);
+  await assert.rejects(promise,/timed out/);
+  assert.equal(scripts[0].removed,true);
+  assert.equal(win[callback],undefined);
 });
