@@ -109,3 +109,12 @@ A Tudástérképről és a Fejlődés oldalról A0–B2 szintzárók indítható
 A meglévő mentések, azonosítók, v1 séma, Supabase és CAPTCHA változatlanok. Nem szükséges SQL-migráció. A tananyag önálló szerzői nyelvtani gyűjtemény, nem teljes akkreditált B2-tanfolyam; független nyelvtanári lektorálás még szükséges. A beszéd, hallásértés, írás és olvasás vizsgaszerű mérése a következő fejlesztés része. A C1 szint továbbra is előkészületben.
 
 Éles teszt: mindkét nyelven nyisd meg a B1/B2 leckéket és a kézikönyvet, végezz el egy leckezárót, szintfelmérőt és szintzárót, ellenőrizd az adaptív tervet, a szókincstárat és a két böngésző közötti mentést.
+
+## 2.1 – Középfokú nyelvvizsgafelkészítő
+
+A Nyelvvizsga menüpont B1 és B2 szinten mindkét nyelven egy-egy saját szerzői olvasott és hallott szöveget (4–4 kérdés), 6 vegyes nyelvtani kérdést, egy írás- és egy beszédtémát ad. A próbavizsga az adott szint 14 objektív kérdését használja 30 perces időkorláttal, a teljesítésig nem mutat megoldást; a kihagyott válasz nulla pont. Az időkorlát abszolút időbélyeg alapján működik, lap bezárása vagy navigáció megszakítja a nem mentett kört. A böngésző felolvasása eszközfüggő, a leirat a befejezés után látható.
+
+Az írás és a beszéd mintamegoldást és négy önértékelési szempontot ad; csak a kipipált szempontok száma mentődik, az írott szöveg és a beszéd nem. Nincs AI-pontozás vagy hangrögzítés. A készségmutatók a legutóbbi adott szintű eredményt jelenítik meg, nem hivatalos vizsgaminősítést. Az egyéni gyakorlat és a próbavizsga közös kérdésbankot használ, így a megismételt eredmény nem független mérés.
+
+A szókincstár 91–91 szócikkre nőtt (42 új). Meglévő szókincsazonosítók, v1 mentési struktúra, Supabase és CAPTCHA változatlanok. Új opcionális eseménymezők: examLevel, examSkill, examMode, selfDone, selfTotal. A tananyag nem akkreditált vizsgasor és még nem lektorált. Éles ellenőrzés: mindkét nyelv mindkét szintjén próbavizsga, hang, visszalépés, lejárat, önértékelés és profilváltás.
+
