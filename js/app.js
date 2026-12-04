@@ -4,9 +4,11 @@ import {evaluate} from './evaluation.js';
 import {localDriver,dayKey,metrics,merge,validState} from './state.js';
 import {synchronize} from './sync.js';
 import {configured,connect,remoteDriver,redirectURL} from './online.js';
+import {captchaConfigured,mountCaptcha,submitAuth} from './captcha.js';
 
 const $=id=>document.getElementById(id);
 const main=$('main');
+let captchaController;
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const button=(label,cls='')=>`<button class="btn ${cls}" type="button">${label}</button>`;
 const link=(href,label,cls='')=>`<a class="btn ${cls}" href="${href}">${label}</a>`;
@@ -193,7 +195,7 @@ function authPanel(){
   if(!client)return '<p>A fiókszolgáltatás betöltése…</p>';
   if(recoveryMode)return `<form id="password-form" class="form-grid"><label class="field"><span>Új jelszó</span><input name="password" type="password" minlength="8" autocomplete="new-password" required></label><div>${button('Mentés','primary').replace('type="button"','type="submit"')}</div></form>`;
   if(uid)return `<p>Bejelentkezve: <strong>${escape(session?.user?.email??'')}</strong></p><p id="sync-status" role="status">${escape(syncStatus)}</p><div class="actions"><button class="btn" id="sync-now">Szinkronizálás</button><button class="btn" id="import-guest">Vendégeredmények hozzáadása</button><button class="btn" id="logout">Kijelentkezés</button><button class="btn danger" id="delete-account">Online fiók törlése</button></div>`;
-  return `<form id="auth-form" class="form-grid"><label class="field"><span>E-mail-cím</span><input name="email" type="email" autocomplete="username" required></label><label class="field"><span>Jelszó</span><input name="password" type="password" minlength="8" autocomplete="current-password"></label><div class="actions"><button class="btn primary" type="submit" value="login">Bejelentkezés</button><button class="btn" type="submit" value="register">Regisztráció</button><button class="btn" type="submit" value="reset">Jelszó-visszaállítás</button></div></form>`;
+  return `<form id="auth-form" class="form-grid"><label class="field"><span>E-mail-cím</span><input name="email" type="email" autocomplete="username" required></label><label class="field"><span>Jelszó</span><input name="password" type="password" minlength="8" autocomplete="current-password"></label>${captchaConfigured?'<div data-captcha-widget></div><p class="muted" role="status" data-captcha-status>Biztonsági ellenőrzés betöltése…</p><div><button class="btn" type="button" data-captcha-retry hidden>Újrapróbálkozás</button></div>':''}<div class="actions"><button class="btn primary" type="submit" value="login" ${captchaConfigured?'disabled':''}>Bejelentkezés</button><button class="btn" type="submit" value="register" ${captchaConfigured?'disabled':''}>Regisztráció</button><button class="btn" type="submit" value="reset" ${captchaConfigured?'disabled':''}>Jelszó-visszaállítás</button></div></form>`;
 }
 function profile(){
   const p=data.profile;
@@ -230,21 +232,32 @@ function bindProfile(){
     if(!driver.remove(null)){notice('A böngésző nem engedte törölni az adatokat.');return;}
     local=driver.read(null);data=local.state;language=data.profile.language;render();
   };
-  if($('auth-form'))$('auth-form').onsubmit=event=>{
-    event.preventDefault();
-    const control=event.submitter, f=new FormData(event.currentTarget);
-    const email=f.get('email').trim(),password=f.get('password'), action=control.value;
-    if(action!=='reset'&&password.length<8){notice('Adj meg legalább nyolc karakteres jelszót.');return;}
-    authAction(control,async()=>{
-      const result=action==='reset'?await client.auth.resetPasswordForEmail(email,{redirectTo:redirectURL()}):
-        action==='register'?await client.auth.signUp({email,password,options:{emailRedirectTo:redirectURL()}}):
-        await client.auth.signInWithPassword({email,password});
-      if(result.error)throw result.error;
-      if(action==='register'&&!result.data.session)return 'Ha a regisztráció fogadható, ellenőrizd az e-mail-fiókodat.';
-      if(action==='reset')return 'Ha a címhez tartozik fiók, ellenőrizd a visszaállító e-mailt.';
-      return 'Sikeres bejelentkezés.';
-    });
-  };
+  const form=$('auth-form');
+  if(form){
+    const captcha=captchaConfigured?mountCaptcha(form):null;
+    captchaController=captcha;
+    let pending=false;
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(pending)return;
+      const control=event.submitter||form.querySelector('button[value="login"]'), f=new FormData(form);
+      const email=f.get('email').trim(),password=f.get('password'),action=control.value;
+      if(action!=='reset'&&password.length<8){notice('Adj meg legalább nyolc karakteres jelszót.');return;}
+      const token=captcha?.takeToken();
+      if(captcha&&!token){notice('Előbb fejezd be a biztonsági ellenőrzést.');return;}
+      pending=true;
+      try{
+        await authAction(control,async()=>{
+          const result=await submitAuth(client.auth,action,email,password,redirectURL(),token);
+          if(result.error?.code==='captcha_failed')return 'A biztonsági ellenőrzés nem sikerült. Próbáld újra!';
+          if(result.error)throw result.error;
+          if(action==='register'&&!result.data.session)return 'Ha a regisztráció fogadható, ellenőrizd az e-mail-fiókodat.';
+          if(action==='reset')return 'Ha a címhez tartozik fiók, ellenőrizd a visszaállító e-mailt.';
+          return 'Sikeres bejelentkezés.';
+        });
+      }finally{pending=false;captcha?.finish();}
+    };
+  }
   if($('password-form'))$('password-form').onsubmit=event=>{
     event.preventDefault();const password=new FormData(event.currentTarget).get('password');
     authAction(event.submitter,async()=>{
@@ -275,6 +288,7 @@ function bindProfile(){
   };
 }
 function render(focus=false){
+  captchaController?.dispose();captchaController=null;
   const [page='home',id,stage]=route();
   const view=page||'home';
   const l=getLesson(id);
