@@ -34,4 +34,4 @@ jobs:
       PGPASSWORD: local_ci_only
     steps:
       - uses: actions/checkout@v4
-      - run: psql -v ON_ERROR_STOP=1 -f tests/db/bootstrap.sql -f supabase/migrations/202612040001_learning_state.sql -f tests/db/isolation.sql -f supabase/migrations/202612040002_admin_dashboard.sql -f tests/db/admin.sql
+      - run: psql -v ON_ERROR_STOP=1 -f tests/db/bootstrap.sql -f supabase/migrations/202612040001_learning_state.sql -f tests/db/isolation.sql -f supabase/migrations/202612040002_admin_dashboard.sql -f tests/db/admin.sql -f supabase/migrations/202612040003_admin_analytics.sql -f tests/db/analytics.sql
