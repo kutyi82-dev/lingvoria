@@ -9,7 +9,7 @@ import {synchronize} from '../js/sync.js';
 import {publicConfig,remoteDriver} from '../js/online.js';
 
 for(const [lang,entries] of Object.entries(catalog)){
-  test(lang+' A0–B2 katalógus és feladatbank',()=>{
+  test(lang+' A0–C1 katalógus és feladatbank',()=>{
     assert.equal(entries.filter(x=>x.level==='A0').length,1);
     assert.equal(entries.filter(x=>x.level==='A1').length,12);
     assert.equal(entries.filter(x=>x.level==='A2').length,12);
@@ -19,7 +19,9 @@ for(const [lang,entries] of Object.entries(catalog)){
       assert.equal(advanced.reduce((n,x)=>n+x.practice.length+x.quiz.length,0),72);
       assert.ok(advanced.every(x=>x.rules.length>=3));
     }
-    assert.equal(entries.length,49);
+    assert.equal(entries.length,59);
+    assert.equal(entries.filter(x=>x.level==='C1').length,10);
+    assert.equal(entries.filter(x=>x.level==='C1').reduce((n,x)=>n+x.practice.length+x.quiz.length,0),60);
     assert.ok(entries.filter(x=>x.level==='A1').every(x=>x.rules.length>=4));
     assert.equal(entries.filter(x=>x.level==='A2').reduce((n,x)=>n+x.practice.length+x.quiz.length,0),84);
     assert.equal(new Set(entries.map(x=>x.id)).size,entries.length);
@@ -117,12 +119,12 @@ test('Kizárólag publishable kulcs és HTTPS, a mentési hiba továbbadódik',a
 });
 
 test('Kézikönyv: ékezetfüggetlen keresés, szintszűrés és üres találat',()=>{
-  assert.equal(searchLessons(catalog.en).length,49);
+  assert.equal(searchLessons(catalog.en).length,59);
   assert.equal(searchLessons(catalog.de,'','A2').length,12);
   assert.ok(searchLessons(catalog.en,'present perfect','A2').some(l=>l.id==='a2-present-perfect'));
   assert.ok(searchLessons(catalog.de,'mellekmondat','A2').some(l=>l.id==='a2-subordinate'));
   assert.deepEqual(searchLessons(catalog.en,'zzzzzzzz'),[]);
-  assert.deepEqual(searchLessons(catalog.de,'','C1'),[]);
+  assert.equal(searchLessons(catalog.de,'','C1').length,10);
 });
 test('Minden összehasonlító táblázat érvényes leckére hivatkozik',()=>{
   for(const [lang,tables] of Object.entries(comparisons)){

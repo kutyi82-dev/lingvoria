@@ -9,8 +9,10 @@ import {enB1} from './en-b1.js';
 import {enB2} from './en-b2.js';
 import {deB1} from './de-b1.js';
 import {deB2} from './de-b2.js';
-export const catalog = {en:[...enrichLessons('en',en),...enA2,...enExtra,...enStudio,...enB1.lessons,...enB2.lessons],de:[...enrichLessons('de',de),...deA2,...deExtra,...deStudio,...deB1.lessons,...deB2.lessons]};
-export const advancedAssessment={en:[...enB1.assessment,...enB2.assessment],de:[...deB1.assessment,...deB2.assessment]};
+import {enC1} from './en-c1.js';
+import {deC1} from './de-c1.js';
+export const catalog = {en:[...enrichLessons('en',en),...enA2,...enExtra,...enStudio,...enB1.lessons,...enB2.lessons,...enC1.lessons],de:[...enrichLessons('de',de),...deA2,...deExtra,...deStudio,...deB1.lessons,...deB2.lessons,...deC1.lessons]};
+export const advancedAssessment={en:[...enB1.assessment,...enB2.assessment,...enC1.assessment],de:[...deB1.assessment,...deB2.assessment,...deC1.assessment]};
 export const languages = {en:'Angol',de:'Német'};
 export const levels = ['A0','A1','A2','B1','B2','C1'];
 export const tools = {
