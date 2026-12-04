@@ -46,7 +46,7 @@ comparisons.en.push(
 ['Múlt','I worked','I was working','I had worked','I had been working'],
 ['Jövő','I will work','I will be working','I will have worked','I will have been working']],links:['b1-ppc','b1-past-perfect','b1-past-contrast','b2-future-perfect','b2-future-perfect-cont']},
 {title:'Feltételes mondatok és időviszonyok',headers:['Típus','Feltétel','Következmény'],rows:[
-['0 – általános igazság','If water reaches 100°C (normál légnyomáson),','it boils.'],
+['0 – általános igazság','If water reaches 100°C at standard atmospheric pressure,','it boils.'],
 ['1 – valós jövő','If I study,','I will pass.'],
 ['2 – elképzelt jelen/jövő','If I studied,','I would pass.'],
 ['3 – meg nem történt múlt','If I had studied,','I would have passed.'],
@@ -75,7 +75,7 @@ comparisons.de.push(
 ['Akkusativ','den / einen','die / eine','das / ein','die'],
 ['Dativ','dem / einem','der / einer','dem / einem','den'],
 ['Genitiv','des / eines','der / einer','des / eines','der']],links:['articles','acc','dat','b1-genitiv']},
-{title:'Melléknévragozás – gyenge, vegyes és erős',headers:['Eset','Minta','Hímnem','Nőnem','Semleges','Többes'],rows:[
+{title:'Melléknévragozás – gyenge, vegyes (többes: kein/birtokos) és erős',headers:['Eset','Minta','Hímnem','Nőnem','Semleges','Többes'],rows:[
 ['Nominativ','határozott','-e','-e','-e','-en'],['Akkusativ','határozott','-en','-e','-e','-en'],['Dativ','határozott','-en','-en','-en','-en'],['Genitiv','határozott','-en','-en','-en','-en'],
 ['Nominativ','ein-típus','-er','-e','-es','-en'],['Akkusativ','ein-típus','-en','-e','-es','-en'],['Dativ','ein-típus','-en','-en','-en','-en'],['Genitiv','ein-típus','-en','-en','-en','-en'],
 ['Nominativ','névelő nélkül','-er','-e','-es','-e'],['Akkusativ','névelő nélkül','-en','-e','-es','-e'],['Dativ','névelő nélkül','-em','-er','-em','-en'],['Genitiv','névelő nélkül','-en','-er','-en','-er']],links:['a2-adjective','b1-adjective','b1-genitiv']},
