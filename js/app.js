@@ -267,7 +267,7 @@ function bindCards(l){
 function progress(){
   const m=stat(), all=catalog[language], max=Math.max(1,...m.days.map(d=>d.seconds));
   const trend=m.days.map(d=>{
-    const answers=m.events.filter(e=>e.day===d.key).flatMap(e=>e.answers).filter(a=>a.status!=='unknown');
+    const answers=m.events.filter(e=>e.day===d.key&&e.mode!=='vocabulary').flatMap(e=>e.answers).filter(a=>a.status!=='unknown');
     return {...d,total:answers.length,correct:answers.filter(a=>a.status==='correct').length};
   });
   const topics=[...new Set(all.map(l=>l.topic))];
