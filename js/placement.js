@@ -1,3 +1,4 @@
+import {advancedAssessment} from './content/catalog.js';
 // Önálló, a leckék gyakorlóbankjától különálló felmérőminták.
 const rows={
 en:[
@@ -36,10 +37,16 @@ de:[
 ['A2','a2-reflexive','Ihr freut ___ auf die Reise.','euch',['sich','uns'],'Ihr + euch.'],
 ['A2','a2-comparison','Er ist so alt ___ ich.','wie',['als','wenn'],'Egyenlőség: wie.']
 ]};
-export function placementTasks(lang,random=Math.random){
-  return (rows[lang]??[]).map(([level,lesson,prompt,answer,wrong,why])=>{
+const basics={
+en:[['A0','basics','Melyik mondat helyes?','I am Sam.',['i am Sam.','I am sam.'],'Az I és a személynév nagybetűs.'],['A0','basics','Melyik eldöntendő kérdés?','Are you Eva?',['You are Eva.','I am Eva.'],'Kérdő szórend és kérdőjel.']],
+de:[['A0','basics','Melyik köszönés helyes?','Guten Morgen!',['Guten morgen!','guten Morgen!'],'A főnév és a mondatkezdés nagybetűs.'],['A0','basics','Melyik udvarias megszólítás?','Sie',['du','ihr'],'A Sie udvarias megszólítás.']]
+};
+export function placementTasks(lang,random=Math.random,level='all'){
+  if(!Object.hasOwn(rows,lang))return [];
+  const bank=level==='A0'?basics[lang]:[...rows[lang],...advancedAssessment[lang]];
+  return bank.filter(row=>level==='all'||row[0]===level).map(([level,lesson,prompt,answer,wrong,why])=>{
     const options=[answer,...wrong];
     for(let i=options.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}
-    return {level,lesson,prompt,answers:[answer],options,why,type:'choice',label:'Szintfelmérő'};
+    return {level,lesson,prompt,answers:[answer],options,why,type:'choice',label:level==='all'?'Szintfelmérő':'Szintzáró',caseSensitive:level==='A0'};
   });
 }
