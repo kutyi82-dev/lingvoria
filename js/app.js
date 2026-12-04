@@ -3,6 +3,7 @@ import {searchLessons,comparisons} from './handbook.js';
 import {generate} from './exercises.js';
 import {createStudio} from './studio.js';
 import {createExam} from './exam-ui.js';
+import {createSpeech} from './speech.js';
 import {createAdmin} from './admin.js';
 import {lessonStats,learningPlan,adaptiveTasks,placementSummary,latestPlacement,latestLevelCheck} from './adaptive.js';
 import {placementTasks} from './placement.js';
@@ -87,23 +88,15 @@ function saveStudioRound(groups,seconds){
   const events=groups.map((group,i)=>({...group,id:crypto.randomUUID(),runId,lang:language,at,day:dayKey(new Date(at)),seconds:Math.floor(total/groups.length)+(i<total%groups.length?1:0),completed:false}));
   data={...data,events:[...data.events,...events]};save();
 }
-function speak(text){
-  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){notice('A böngészőben nem érhető el a felolvasás.');return;}
-  speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(text.replaceAll('|',''));
-  utterance.lang=language==='en'?'en-GB':'de-DE';
-  utterance.voice=speechSynthesis.getVoices().find(voice=>voice.lang.toLowerCase().startsWith(language))||null;
-  utterance.rate=.86;
-  utterance.onerror=event=>{if(!['interrupted','canceled'].includes(event.error))notice('Ezen az eszközön nem sikerült a felolvasás.');};
-  speechSynthesis.speak(utterance);
-}
+const speech=createSpeech({engine:window.speechSynthesis,Utterance:window.SpeechSynthesisUtterance,notice});
+function speak(text){return speech.speak(text,language);}
 function bindAudio(){
   for(const control of main.querySelectorAll('[data-say]'))control.onclick=()=>speak(control.dataset.say);
 }
 const say=text=>`<button class="btn" type="button" aria-label="Példamondat felolvasása" data-say="${escape(text)}">Felolvasás</button>`;
 const title=(name,summary)=>`<header><h1>${name}</h1><p class="muted">${summary}</p></header>`;
 const studio=createStudio({getContext:()=>({lang:language,events:data.events,entries:catalog[language]}),render,saveRound:saveStudioRound,escape,link,tag,meter,title,say,notice,bindAudio});
-const exam=createExam({getContext:()=>({lang:language,events:data.events}),render,saveRound:saveStudioRound,escape,title,meter,notice,speak});
+const exam=createExam({getContext:()=>({lang:language,events:data.events}),render,saveRound:saveStudioRound,escape,title,meter,notice,speak,stopSpeech:speech.stop});
 const admin=createAdmin({getContext:()=>({client,uid,active:route()[0]==='admin',recovery:recoveryMode}),render,setNav:visible=>{$('admin-nav').hidden=!visible;},escape,title,catalog});
 function lessonCards(lessons,completed){
   return `<div class="grid">${lessons.map(l=>`<a class="card card-link" href="${lessonURL(l.id)}">${tag(l.level+' · '+l.topic)}<h3>${l.title}</h3><span class="muted">${completed.has(l.id)?'✓ Befejezve':'Lecke megnyitása'}</span></a>`).join('')}</div>`;
@@ -330,7 +323,7 @@ function bindProfile(){
   $('profile-form').onsubmit=event=>{
     event.preventDefault();
     const f=new FormData(event.currentTarget);
-    language=f.get('language');selectedLevel='A1';currentTool=0;
+    speech.stop();language=f.get('language');selectedLevel='A1';currentTool=0;
     changeProfile({name:f.get('name').trim(),language,target:f.get('target'),goal:Number(f.get('goal'))});
     render();notice('A beállításokat elmentettük.');
   };
@@ -445,13 +438,13 @@ function onSession(event,active){
   if(owner===uid){if(recoveryMode){admin.reset();render();}return;}
   clearTimeout(syncTimer);pendingSync=false;syncStatus='';admin.reset();uid=owner;
   if(!owner)recoveryMode=false;
-  local=driver.read(uid);data=local.state;language=data.profile.language;exercise=null;flash=null;assessment=null;studio.reset();exam.reset();selectedLevel='A1';currentTool=0;
+  local=driver.read(uid);data=local.state;language=data.profile.language;exercise=null;flash=null;assessment=null;studio.reset();exam.reset();speech.stop();selectedLevel='A1';currentTool=0;
   render();
   if(uid){pendingSync=true;sync();admin.checkAccess();}
 }
 for(const lang of Object.keys(languages))$(lang).onclick=()=>{
   if(language===lang)return;
-  language=lang;exercise=null;flash=null;assessment=null;studio.reset();exam.reset();currentTool=0;selectedLevel='A1';changeProfile({language});render();
+  language=lang;exercise=null;flash=null;assessment=null;studio.reset();exam.reset();speech.stop();currentTool=0;selectedLevel='A1';changeProfile({language});render();
 };
 function setTheme(theme){
   document.documentElement.dataset.theme=theme;
@@ -461,7 +454,7 @@ function setTheme(theme){
 }
 try{if(localStorage.getItem('lingvoria:theme')==='light')setTheme('light');}catch{}
 $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-window.addEventListener('hashchange',()=>{if(location.hash==='#main'){main.focus();return;}exercise=null;flash=null;assessment=null;studio.reset();exam.reset();admin.clearPage();window.speechSynthesis?.cancel();if(route()[0]==='admin')admin.checkAccess();render(true);});
+window.addEventListener('hashchange',()=>{if(location.hash==='#main'){main.focus();return;}exercise=null;flash=null;assessment=null;studio.reset();exam.reset();speech.stop();admin.clearPage();if(route()[0]==='admin')admin.checkAccess();render(true);});
 window.addEventListener('online',sync);
 window.addEventListener('focus',()=>{if(uid){sync();if(route()[0]==='admin')admin.checkAccess();}});
 render();

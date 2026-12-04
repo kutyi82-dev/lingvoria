@@ -1,6 +1,6 @@
 import {examBank} from './content/exam-bank.js';
 import {examSkills,objective,examTasks,examScore,remaining,examSummary,examAdvice,examMinutes} from './exam.js';
-export function createExam({getContext,render,saveRound,escape,title,meter,notice,speak}){
+export function createExam({getContext,render,saveRound,escape,title,meter,notice,speak,stopSpeech=()=>{}}){
  let level='B2',run=null,work=null,timer=null;
  const stop=()=>{if(timer!==null)clearInterval(timer);timer=null;};
  const reset=()=>{stop();run=null;work=null;level='B2';};
@@ -47,16 +47,16 @@ export function createExam({getContext,render,saveRound,escape,title,meter,notic
    render(true);
   };
   if($('exam-back'))$('exam-back').onclick=()=>{stop();run=null;render(true);};
-  if($('exam-exit'))$('exam-exit').onclick=()=>{if((run&&!run.results||work)&&!window.confirm('Kilépsz? A befejezetlen feladat nem lesz mentve.'))return;stop();run=null;work=null;window.speechSynthesis?.cancel();render(true);};
+  if($('exam-exit'))$('exam-exit').onclick=()=>{if((run&&!run.results||work)&&!window.confirm('Kilépsz? A befejezetlen feladat nem lesz mentve.'))return;stop();run=null;work=null;stopSpeech();render(true);};
   if(run&&!run.results){
    const r=run,t=r.tasks[r.index];
    for(const b of main.querySelectorAll('[name="exam-option"]'))b.onchange=()=>{r.responses[r.index]=t.options[Number(b.value)];};
    if($('exam-input'))$('exam-input').oninput=e=>{r.responses[r.index]=e.target.value;};
    if($('exam-play'))$('exam-play').onclick=()=>speak(t.source);
-   $('exam-prev').disabled=r.index===0;$('exam-prev').onclick=()=>{if(r.index>0){r.index--;window.speechSynthesis?.cancel();render(true);}};
-   $('exam-next').onclick=()=>{window.speechSynthesis?.cancel();if(r.index===r.tasks.length-1){if(r.responses.filter(value=>String(value??'').trim()).length<r.tasks.length&&!window.confirm('Maradt kihagyott kérdés. Befejezed?'))return;finish();}else{r.index++;render(true);}};
+   $('exam-prev').disabled=r.index===0;$('exam-prev').onclick=()=>{if(r.index>0){r.index--;stopSpeech();render(true);}};
+   $('exam-next').onclick=()=>{stopSpeech();if(r.index===r.tasks.length-1){if(r.responses.filter(value=>String(value??'').trim()).length<r.tasks.length&&!window.confirm('Maradt kihagyott kérdés. Befejezed?'))return;finish();}else{r.index++;render(true);}};
    stop();
-   if(r.deadline){const tick=()=>{if(run!==r||r.results)return;const n=remaining(r.deadline);if(!n){window.speechSynthesis?.cancel();finish();return;}const clock=$('exam-clock');if(clock)clock.textContent='Hátralévő idő: '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};timer=setInterval(tick,250);tick();}
+   if(r.deadline){const tick=()=>{if(run!==r||r.results)return;const n=remaining(r.deadline);if(!n){stopSpeech();finish();return;}const clock=$('exam-clock');if(clock)clock.textContent='Hátralévő idő: '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};timer=setInterval(tick,250);tick();}
   }
   if(work){
    const w=work,p=examBank[ctx().lang][level][w.skill];
