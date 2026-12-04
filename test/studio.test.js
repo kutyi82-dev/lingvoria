@@ -9,11 +9,11 @@ import {createStudio} from '../js/studio.js';
 const DAY=86400000,now=100*DAY;
 const answer=(status)=>({status,prompt:'key',input:'Tudtam',expected:'kulcs',why:'example'});
 const event=(id,at,status,lang='en',extra={})=>({id,at,lang,lesson:'vocab-key',kind:'cards',mode:'vocabulary',day:'2026-01-01',seconds:10,completed:false,answers:[answer(status)],...extra});
-test('Mindkét nyelv 91 szócikket tartalmaz 7 témakörben, stabil azonosítókkal',()=>{
+test('Mindkét nyelv 105 szócikket tartalmaz 7 témakörben, stabil azonosítókkal',()=>{
   for(const lang of ['en','de']){
-    assert.equal(vocabulary[lang].length,91);
-    assert.equal(new Set(vocabulary[lang].map(w=>w.id)).size,91);
-    for(const topic of Object.keys(topics))assert.equal(searchVocabulary(lang,'',topic).length,13);
+    assert.equal(vocabulary[lang].length,105);
+    assert.equal(new Set(vocabulary[lang].map(w=>w.id)).size,105);
+    for(const topic of Object.keys(topics))assert.equal(searchVocabulary(lang,'',topic).length,15);
     for(const word of vocabulary[lang])for(const field of ['word','hu','example','translation'])assert.ok(word[field]);
   }
   assert.ok(searchVocabulary('de','kulcs').some(w=>w.word==='der Schlüssel'));
@@ -69,7 +69,7 @@ test('Szókártya és játék esemény a v1 mentéssel kompatibilis, nem zár le
 test('A három új felület üres profillal mindkét nyelven renderelhető',()=>{
   for(const lang of ['en','de']){
     const studio=createStudio({getContext:()=>({lang,events:[],entries:catalog[lang]}),render:()=>{},saveRound:()=>{},escape:String,link:(a,b)=>a+b,tag:String,meter:()=>'',title:(a,b)=>a+b,say:String,notice:()=>{},bindAudio:()=>{}});
-    assert.match(studio.words(),/91 találat/);
+    assert.match(studio.words(),/105 találat/);
     assert.match(studio.games(),/Mondatépítő/);
     assert.match(studio.rewards(),/0 XP/);
     studio.reset();

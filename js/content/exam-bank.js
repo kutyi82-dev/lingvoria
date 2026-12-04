@@ -48,7 +48,7 @@ speaking:productive('Beszélj 3 percig a hibrid munkavégzés előnyeiről és h
 }},
 de:{
 B1:{
-reading:passage('bibliothek','Die Stadtbibliothek hatte früher nur bis siebzehn Uhr geöffnet. Viele Berufstätige konnten sie deshalb kaum besuchen. Seit April bleibt die Bibliothek dienstags und donnerstags bis zwanzig Uhr geöffnet. Am Donnerstagabend findet außerdem eine kostenlose Gesprächsgruppe für Deutschlernende statt. Für die Gruppe muss man sich nicht anmelden. Wer einen Computer benutzen möchte, sollte jedoch vorher einen Platz reservieren. Nach sechs Monaten soll entschieden werden, ob die neuen Öffnungszeiten beibehalten werden. Schon jetzt kommen mehr Menschen am Abend, obwohl die meisten Besucher weiterhin am Vormittag kommen.',[
+reading:passage('bibliothek','Die Stadtbibliothek hatte früher nur bis siebzehn Uhr geöffnet. Viele Berufstätige konnten sie deshalb kaum besuchen. Seit April bleibt die Bibliothek dienstags und donnerstags bis zwanzig Uhr geöffnet. Am Donnerstagabend findet außerdem eine kostenlose Gesprächsgruppe für Deutschlernende statt. Für die Gruppe muss man sich nicht anmelden. Wer einen Computer benutzen möchte, muss jedoch vorher einen Platz reservieren. Nach sechs Monaten soll entschieden werden, ob die neuen Öffnungszeiten beibehalten werden. Schon jetzt kommen mehr Menschen am Abend, obwohl die meisten Besucher weiterhin am Vormittag kommen.',[
 ['Warum konnten viele Berufstätige früher kaum kommen?','Die Bibliothek schloss zu früh.','Der Eintritt war zu teuer.','Es gab keine Bücher.'],
 ['Wann findet die Gesprächsgruppe statt?','Am Donnerstagabend.','Am Dienstagvormittag.','Jeden Abend.'],
 ['Wofür muss man vorher einen Platz reservieren?','Für einen Computer.','Für die Gesprächsgruppe.','Für den Eingang.'],
