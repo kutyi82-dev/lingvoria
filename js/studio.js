@@ -1,7 +1,7 @@
 import {topics,vocabulary,searchVocabulary,vocabularySchedule} from './content/vocabulary.js';
 import {modes,gameTasks,motivation} from './games.js';
 import {evaluate} from './evaluation.js';
-export function createStudio({getContext,render,saveRound,escape,link,tag,meter,title,say,notice}){
+export function createStudio({getContext,render,saveRound,escape,link,tag,meter,title,say,notice,bindAudio}){
   let cardRound=null,game=null,topic='all',query='',direction='foreign';
   const reset=()=>{cardRound=null;game=null;topic='all';query='';direction='foreign';};
   const context=()=>getContext();
@@ -38,8 +38,8 @@ export function createStudio({getContext,render,saveRound,escape,link,tag,meter,
       if($('word-again'))$('word-again').onclick=()=>rate(false);
       return;
     }
-    $('word-search').oninput=e=>{query=e.target.value;$('word-results').innerHTML=wordList();};
-    $('word-topic').onchange=e=>{topic=e.target.value;$('word-results').innerHTML=wordList();};
+    $('word-search').oninput=e=>{query=e.target.value;$('word-results').innerHTML=wordList();bindAudio();};
+    $('word-topic').onchange=e=>{topic=e.target.value;$('word-results').innerHTML=wordList();bindAudio();};
     $('word-direction').onchange=e=>{direction=e.target.value;};
     const start=onlyDue=>{
       const all=stats().filter(s=>(topic==='all'||s.word.topic===topic)&&(!onlyDue||s.due));
