@@ -12,7 +12,7 @@ const event=(id,at,status,lang='en',extra={})=>({id,at,lang,lesson:'vocab-key',k
 test('Mindkét nyelv 70 szócikket tartalmaz 7 témakörben, stabil azonosítókkal',()=>{
   for(const lang of ['en','de']){
     assert.equal(vocabulary[lang].length,70);
-    assert.equal(new Set(vocabulary[lang].map(w=>w.id)).size,42);
+    assert.equal(new Set(vocabulary[lang].map(w=>w.id)).size,70);
     for(const topic of Object.keys(topics))assert.equal(searchVocabulary(lang,'',topic).length,10);
     for(const word of vocabulary[lang])for(const field of ['word','hu','example','translation'])assert.ok(word[field]);
   }
