@@ -66,3 +66,11 @@ A `js/config.js` fájlban szereplő TURNSTILE_SITE_KEY nyilvános, a Cloudflare 
 4. A produkciós Site Key csak az engedélyezett hostname-en használható. Helyi fejlesztéshez külön tesztprojektet és a Cloudflare dokumentált tesztkulcsait használj; éles Supabase-ben ne állíts be tesztkulcsot.
 
 A `test/captcha.test.js` szimulált widgettel és Auth adapterrel ellenőrzi a kliens viselkedését, nem helyettesíti a valódi Cloudflare–Supabase integrációs tesztet.
+
+## 1.1 – Nyelvtani Akadémia
+
+A 24 meglévő A1 lecke két további magyar nyelvű magyarázatot kapott. Mindkét nyelvnél 8 új A2 lecke érhető el, leckénként 3 gyakorló- és 4 leckezáró feladattal. A teljes katalógus nyelvenként 21 leckéből áll (1 A0, 12 A1, 8 A2). A kézikönyv az aktuális nyelv összes közzétett leckéjében keres, ékezetfüggetlenül és szintszűréssel; a 7 összehasonlító táblázat közvetlenül a kapcsolódó leckékhez vezet.
+
+Az A2 tananyag első bővítése nem teljes CEFR-tanmenet, a B1–C1 szintek továbbra is előkészületben vannak. A szintfelmérés és az időzített adaptív ismétlés későbbi fejlesztési fázis. A korábbi leckeazonosítók, eseményformátum, adatbázis, hitelesítés és CAPTCHA változatlanok, új SQL-migráció nem szükséges.
+
+Ellenőrzés: npm test, majd az éles felületen a Kézikönyv keresője, szintszűrője, táblázatai, mindkét nyelv A2 leckéi és egy korábbi profil mentett eredményei. Mobilon is ellenőrizd a táblázatok vízszintes görgetését.
