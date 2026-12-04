@@ -4,7 +4,8 @@ import {TURNSTILE_SITE_KEY} from './config.js';
 const scriptURL='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 let loading;
 export function loadTurnstile(){
-  if(window.turnstile?.render)return Promise.resolve(window.turnstile);
+  if(loading)return loading;
+  if(window.turnstile?.render&&window.turnstile?.ready)return new Promise(resolve=>window.turnstile.ready(()=>resolve(window.turnstile)));
   if(!loading)loading=new Promise((resolve,reject)=>{
     const script=document.createElement('script');
     script.src=scriptURL;script.async=true;
@@ -55,7 +56,7 @@ export function mountCaptcha(form,{sitekey=TURNSTILE_SITE_KEY,load=loadTurnstile
         token='';show(message,true);
       };
       id=api.render(host,{
-        sitekey,language:'hu',theme:'auto',size:'flexible',
+        sitekey,language:'hu',theme:'auto',size:host.clientWidth<300?'compact':'flexible',
         retry:'never','refresh-expired':'manual','refresh-timeout':'manual',
         'response-field':false,
         callback:value=>{
