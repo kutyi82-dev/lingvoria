@@ -23,3 +23,6 @@ main{width:min(100%,1200px);margin:auto;padding:28px 25px 55px}main:focus{outlin
 
 /* Private admin dashboard */
 .sidebar nav a[hidden]{display:none!important}.admin-day{display:grid;grid-template-columns:100px minmax(30px,1fr) minmax(85px,auto);align-items:center;gap:12px;margin:9px 0;font-size:.85rem}.admin-bar{height:12px;background:var(--panel2);border-radius:8px;overflow:hidden}.admin-bar span{display:block;height:100%;background:var(--accent);border-radius:8px}.table-wrap td{overflow-wrap:anywhere}
+
+/* Admin Analytics: native controls, keyboard-accessible daily chart and tables. */
+.analytics-scroll{overflow-x:auto;padding:8px 0}.analytics-chart{display:flex;align-items:end;gap:3px;height:230px;padding:4px 2px}.analytics-column{flex:1;min-width:12px;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%}.analytics-column:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.analytics-track{height:170px;width:100%;display:flex;align-items:end;background:var(--panel2);border-radius:3px;overflow:hidden}.analytics-track span{display:block;width:100%;background:var(--accent);border-radius:3px 3px 0 0}.analytics-column small{font-size:10px;writing-mode:vertical-rl;white-space:nowrap;margin-top:5px}.analytics-scroll+ p{margin-top:8px}
