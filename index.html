@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="hu" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Magyar nyelvű angol és német nyelvtani akadémia.">
+  <title>Lingvoria · Nyelvtani akadémia</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Ugrás a tartalomra</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a href="#home" class="brand"><span class="logomark" aria-hidden="true">L</span> Lingvoria</a>
+      <nav aria-label="Fő navigáció">
+        <a href="#home"><span aria-hidden="true">⌂</span> Áttekintés</a>
+        <a href="#map"><span aria-hidden="true">◇</span> Tudástérkép</a>
+        <a href="#practice"><span aria-hidden="true">▤</span> Gyakorlás</a>
+        <a href="#progress"><span aria-hidden="true">▥</span> Fejlődés</a>
+        <a href="#profile"><span aria-hidden="true">○</span> Profil</a>
+      </nav>
+      <p class="side-note"><span class="signal" aria-hidden="true"></span><span id="mode-label">Vendégmód</span></p>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <span class="section-label" id="section-label">Áttekintés</span>
+        <div class="top-controls">
+          <div class="segmented" role="group" aria-label="Tanult nyelv"><button id="en" type="button">Angol</button><button id="de" type="button">Német</button></div>
+          <button class="icon-button" id="theme" type="button" aria-label="Világos mód bekapcsolása">☼</button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1" aria-live="off"><p>Betöltés…</p></main>
+      <p class="toast" id="notice" role="status" hidden></p>
+    </div>
+  </div>
+  <noscript>A Lingvoria használatához JavaScript szükséges.</noscript>
+</body>
+</html>

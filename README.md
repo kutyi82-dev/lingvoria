@@ -1,2 +1,56 @@
-# lingvoria
-Angol és német nyelvtanulási platform A1–C1 szintig.
+# Lingvoria 1.0
+
+A Lingvoria magyar nyelvű angol és német nyelvtani akadémia. A felület felnőttek önálló tanulásához készült, a leckék és gyakorlók gyermekekkel is használhatók. Mindkét nyelven egy A0 előkészítő és 12 A1 lecke található. Az A2, B1, B2 és C1 útvonal előkészületben van.
+
+## Indítás és közzététel
+
+Node.js 22 vagy újabb verzióval:
+
+```sh
+npm start
+npm test
+```
+
+A helyi felület a `http://127.0.0.1:4173/` címen érhető el. A vendégmódhoz nincs szükség csomagtelepítésre, Supabase-re vagy külső hálózati kapcsolatra. Az ES-modulok miatt böngészőben HTTP-n keresztül nyisd meg a projektet.
+
+GitHub Pageshez a repository **Settings → Pages** lapján válaszd a **Deploy from a branch**, majd a **main / (root)** beállítást. Az oldalt az egyesítés után a Pages építi közzé. Az útvonalak hash-alapúak, a fájlhivatkozások relatívak, így a repo nevével kezdődő elérési út is működik.
+
+## Tanulás és értékelés
+
+- A Tudástérképen szabadon választható a lecke és a szint. A kezdőoldal a következő befejezetlen A1 leckét ajánlja.
+- A leckék szabályokat, kivételeket, magyarra fordított példákat, nyelvtani táblázatot és javított hibát mutatnak. Az angol idővonal, valamint a német eset- és szórendi szemléltető a Tudástérképen nyitható meg.
+- A gyakorló a leckéhez írt feladatokat és válaszlehetőségeket keveri. A készlet 1.0-ban véges. A leckezáró legalább 75%-os egyezésnél jelöli befejezettnek a leckét.
+- A fordításokat előre ellenőrzött mintákkal veti össze. Ismeretlen alak esetén bizonytalan eredményt ad, és az ilyen választ kihagyja a hibagyűjteményből és a témaköri helyességi arányból.
+- A Leckék és a Szókártyák felolvasása a böngésző beszédszolgáltatását használja. Az elérhető nyelvi hangok készülékenként eltérhetnek.
+- A napi cél és az aktivitás percei a lezárt feladat- és kártyakörök eltelt idejéből számolódnak. A nyelvi teljesítmény elkülönül. A napi bontás a mentést rögzítő eszköz helyi dátumát használja.
+
+## Vendégadatok, export és törlés
+
+A vendégmentés böngészőnként és webhelyenként külön él a `localStorage`-ban. A Profil oldalon exportálható JSON-ba és törölhető. A fiókadatok külön helyi kulcsot használnak. Az online fiókba a vendégeredmények csak a **Vendégeredmények hozzáadása** művelettel kerülnek. A JSON-export megjelenített nevet és tanulási adatokat tartalmazhat. A fióktörlés az Auth-felhasználót, az adatbázisbeli mentést és az adott böngésző fiókmásolatát törli; más eszközök helyi másolatát azokon az eszközökön kell eltávolítani.
+
+## Supabase beállítása
+
+1. Hozz létre egy Supabase projektet. A SQL Editorban futtasd a `supabase/migrations/202612040001_learning_state.sql` fájlt egyszer, a projekt adatbázisának tulajdonosi/migrációs szerepkörével. CLI-alapú kiadás esetén alkalmazható meglévő, összekapcsolt Supabase projekt migrációjaként is.
+2. Kapcsold be az e-mailes bejelentkezést. Az **Authentication → URL Configuration** alatt a Site URL legyen a GitHub Pages mappa teljes URL-je záró perjellel. Add hozzá ugyanezt a címet és a helyi tesztcímhez a `http://127.0.0.1:4173/` címet a megengedett átirányításokhoz. A PKCE-helyreállítást ugyanabban a böngészőben fejezd be, amelyikben a visszaállítást kérted. Éles e-mailekhez állíts be megfelelő SMTP-t.
+3. A `js/config.js` fájlban add meg a projekt HTTPS URL-jét és az `sb_publishable_` kezdetű publishable kulcsot. A beállítás nyilvános, jogosultságát az RLS és az Auth munkamenet korlátozza. Service role, secret kulcs, jelszó és személyes tesztadat ne kerüljön a frontendbe vagy a repositoryba. Az SDK-t csak online konfiguráció mellett tölti le a kliens.
+4. A kiadási környezetben regisztrálj két elkülönített tesztfiókot. Ellenőrizd az e-mail-megerősítést, a be- és kijelentkezést, a helyreállító e-mailt, a fióktörlést, valamint két ablakból a szinkront. Nyisd meg ugyanazt a fiókot két eszközön vagy böngészőprofilban, végezz külön gyakorlatot mindkettőn, majd szinkronizálj.
+5. Ellenőrizd az alkalmazásból, hogy a két tesztfiók csupán a saját eredményeit látja. A CI PostgreSQL-felhasználókkal külön futtatja ugyanehhez az SQL-szintű hozzáférés-ellenőrzést. A `tests/db/bootstrap.sql` kizárólag üres tesztadatbázisra való.
+
+### Adatbázis és ütközéskezelés
+
+A `learning_state` táblában fiókonként egy, revíziószámos mentés található. Az Auth-azonosító idegen kulcs, fióktörléskor az adatbázis kaszkáddal töröl. Az RLS olvasáskor `auth.uid()` alapján szűr. Közvetlen táblamódosításhoz az alkalmazási szerepköröknek nincs joga. A két jogosultságemelt függvény saját felhasználói rekordot kezel, az azonosítót a kérés Auth-kontextusából veszi, és az anonim szerep nem futtathatja őket.
+
+A kliens előbb helyben ment, majd revízióegyezés mellett ír a szerverre. Ütközésnél újraolvas és egyedi azonosító alapján egyesíti a két eszköz tanulási eseményeit. Profilbeállításoknál a legutóbbi módosítás nyer; közel egyidejű, eltérő eszközórák ezt befolyásolhatják. Tartós hiba esetén a Profil oldalon újrapróbálható a felhőmentés. A szerver mentésenként 4 MB JSON-keretet alkalmaz. A vendég- és fiókmentés külön marad.
+
+Hivatalos leírások: [API-kulcsok](https://supabase.com/docs/guides/api/api-keys), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [jelszókezelés](https://supabase.com/docs/guides/auth/passwords).
+
+## Forrás és ellenőrzések
+
+- `js/content/` – nyelvenkénti tananyag, szintek, interaktív szemléltetők.
+- `js/exercises.js` és `js/evaluation.js` – feladatkiválasztás, sorrendkeverés és értékelés.
+- `js/state.js`, `js/sync.js`, `js/online.js` – helyi mentés, ütközéskezelés és Supabase adapter.
+- `test/core.test.js` – tartalom- és regressziós tesztek, hibás és párhuzamos mentési esetek.
+- `tests/db/` – két felhasználós PostgreSQL hozzáférési, revíziós és törlési teszt.
+- `.github/workflows/test.yml` – automatikus Node.js és PostgreSQL ellenőrzés.
+
+A vendégmódot és az SQL-védelmet az automatikus tesztek élő Supabase projekt nélkül is ellenőrzik. A valódi e-mail-kézbesítés és a teljes online bejelentkezési folyamat a projekt konfigurálása után ellenőrizhető. Az 1.0 tananyaga nem teljes nyelvvizsga-felkészítő.
