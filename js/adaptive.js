@@ -22,12 +22,14 @@ export function lessonStats(entries,events,lang,now=Date.now()){
       weak:accuracy!==null&&accuracy<.75, difficulty:accuracy===null||accuracy<.6?'guided':accuracy>=.85&&recent.length>=3?'challenge':'standard'};
   });
 }
-export function learningPlan(stats,target='B2',limit=5){
+export function learningPlan(stats,target='B2',limit=5,startLevel=null){
   const rank=['A0','A1','A2','B1','B2','C1'];
   const eligible=stats.filter(s=>rank.indexOf(s.lesson.level)<=rank.indexOf(target));
   const order=(a,b)=>(a.accuracy??1)-(b.accuracy??1)||((a.dueAt??Infinity)-(b.dueAt??Infinity));
   const urgent=eligible.filter(s=>s.weak||s.due).sort(order);
+  const preferred=rank.indexOf(startLevel);
   const fresh=eligible.filter(s=>s.accuracy===null);
+  if(preferred>=0&&preferred<=rank.indexOf(target))fresh.sort((a,b)=>Number(rank.indexOf(b.lesson.level)>=preferred)-Number(rank.indexOf(a.lesson.level)>=preferred));
   const consolidate=eligible.filter(s=>s.accuracy!==null&&!s.mastered&&!s.weak&&!s.due).sort(order);
   // Reserve space for a new lesson when possible; never silently mark a lesson complete.
   const selected=urgent.slice(0,fresh.length?Math.max(0,limit-1):limit);
@@ -54,7 +56,7 @@ export function placementSummary(answers){
   });
   const first=levels.find(l=>l.rate===null||l.rate<.75);
   const start=first?(first.rate===null?first.level+' felmérése javasolt':first.level):'B2 ismétlés / továbblépés';
-  return {levels,start};
+  return {levels,start,startLevel:first?.level??'B2'};
 }
 export function latestPlacement(events,lang){
   const runs=events.filter(e=>e.lang===lang&&e.mode==='placement'&&typeof e.runId==='string').sort((a,b)=>b.at-a.at||b.id.localeCompare(a.id));
