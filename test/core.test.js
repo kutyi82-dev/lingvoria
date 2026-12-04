@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {catalog} from '../js/content/catalog.js';
+import {searchLessons,comparisons} from '../js/handbook.js';
 import {generate} from '../js/exercises.js';
 import {evaluate,normalize} from '../js/evaluation.js';
 import {empty,localDriver,dayKey,metrics,validState,merge} from '../js/state.js';
@@ -8,9 +9,12 @@ import {synchronize} from '../js/sync.js';
 import {publicConfig,remoteDriver} from '../js/online.js';
 
 for(const [lang,entries] of Object.entries(catalog)){
-  test(lang+' A0/A1 katalógus és feladatbank',()=>{
+  test(lang+' A0/A1/A2 katalógus és feladatbank',()=>{
     assert.equal(entries.filter(x=>x.level==='A0').length,1);
     assert.equal(entries.filter(x=>x.level==='A1').length,12);
+    assert.equal(entries.filter(x=>x.level==='A2').length,8);
+    assert.ok(entries.filter(x=>x.level==='A1').every(x=>x.rules.length>=4));
+    assert.equal(entries.filter(x=>x.level==='A2').reduce((n,x)=>n+x.practice.length+x.quiz.length,0),56);
     assert.equal(new Set(entries.map(x=>x.id)).size,entries.length);
     for(const entry of entries){
       assert.ok(entry.why&&entry.rules.length>=2&&entry.table.length>=2&&entry.examples.length>=2&&entry.mistake.length===3);
@@ -103,4 +107,21 @@ test('Kizárólag publishable kulcs és HTTPS, a mentési hiba továbbadódik',a
   assert.equal(publicConfig('http://example.supabase.co','sb_publishable_demo'),false);
   const driver=remoteDriver({rpc:async()=>({error:Error('500')})},'A');
   await assert.rejects(driver.compareAndSet(1,empty()),/500/);
+});
+
+test('Kézikönyv: ékezetfüggetlen keresés, szintszűrés és üres találat',()=>{
+  assert.equal(searchLessons(catalog.en).length,21);
+  assert.equal(searchLessons(catalog.de,'','A2').length,8);
+  assert.ok(searchLessons(catalog.en,'present perfect','A2').some(l=>l.id==='a2-present-perfect'));
+  assert.ok(searchLessons(catalog.de,'mellekmondat','A2').some(l=>l.id==='a2-subordinate'));
+  assert.deepEqual(searchLessons(catalog.en,'zzzzzzzz'),[]);
+  assert.deepEqual(searchLessons(catalog.de,'','C1'),[]);
+});
+test('Minden összehasonlító táblázat érvényes leckére hivatkozik',()=>{
+  for(const [lang,tables] of Object.entries(comparisons)){
+    for(const table of tables){
+      assert.ok(table.rows.every(r=>r.length===table.headers.length));
+      for(const id of table.links)assert.ok(catalog[lang].some(l=>l.id===id),id);
+    }
+  }
 });
