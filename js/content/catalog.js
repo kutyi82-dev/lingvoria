@@ -1,0 +1,18 @@
+import {en} from './en.js';
+import {de} from './de.js';
+export const catalog = {en,de};
+export const languages = {en:'Angol',de:'Német'};
+export const levels = ['A0','A1','A2','B1','B2','C1'];
+export const tools = {
+  en:{title:'Interaktív idővonal',items:[
+    ['Múlt','past','I worked yesterday.','Tegnap dolgoztam. A lezárt eseményt a past simple fejezi ki.'],
+    ['Szokás','present','I work on Mondays.','Hétfőnként dolgozom. Az ismétlődést egyszerű jelen jelöli.'],
+    ['Éppen most','continuous','I am working now.','Épp dolgozom. A be + -ing a folyamatot emeli ki.'],
+    ['Terv','going-to','I am going to work tomorrow.','Holnap dolgozni fogok. A going to előzetes tervet jelez.']]},
+  de:{title:'Eset- és szórendi szemléltetés',items:[
+    ['Alanyeset','articles','Der Mann liest.','A der Mann az alany.'],
+    ['Tárgyeset','acc','Ich sehe den Mann.','A den Mann a közvetlen tárgy.'],
+    ['Részes eset','dat','Ich helfe dem Mann.','A helfen részes esetet kér.'],
+    ['Második hely','v2','Heute | liest | der Mann.','A ragozott ige a második mondatrészi helyen áll.'],
+    ['Mondatkeret','modal','Er | kann | heute | lesen.','A ragozott kann és a lesen alapalak mondatkeretet alkot.']]}
+};
