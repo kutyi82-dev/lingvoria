@@ -1,6 +1,7 @@
 import {catalog,languages,levels,tools} from './content/catalog.js';
 import {searchLessons,comparisons} from './handbook.js';
 import {generate} from './exercises.js';
+import {createStudio} from './studio.js';
 import {lessonStats,learningPlan,adaptiveTasks,placementSummary,latestPlacement} from './adaptive.js';
 import {placementTasks} from './placement.js';
 import {findVerbs,verbForms} from './verbs.js';
@@ -23,7 +24,7 @@ const meter=(num,max)=>`<div class="meter" role="progressbar" aria-label="Halad�
 const driver=localDriver({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),removeItem:key=>localStorage.removeItem(key)});
 let local=driver.read(null), data=local.state, language=data.profile.language, uid=null, client, session, recoveryMode=false;
 let onlineProblem='', syncStatus='', syncing=false, syncTimer, pendingSync=false, notification, exercise, flash, currentTool=0, selectedLevel='A1';
-const pages={home:'Áttekintés',map:'Tudástérkép',handbook:'Nyelvtani kézikönyv',coach:'Tanulási terv',placement:'Szintfelmérő',verbs:'Igeragozó',lesson:'Nyelvtani akadémia',practice:'Gyakorlás',exercise:'Gyakorlás',cards:'Szókártyák',progress:'Fejlődés',profile:'Profil'};
+const pages={home:'Áttekintés',map:'Tudástérkép',handbook:'Nyelvtani kézikönyv',coach:'Tanulási terv',placement:'Szintfelmérő',verbs:'Igeragozó',words:'Szókincstár',games:'Minijátékok',rewards:'Motiváció',lesson:'Nyelvtani akadémia',practice:'Gyakorlás',exercise:'Gyakorlás',cards:'Szókártyák',progress:'Fejlődés',profile:'Profil'};
 const lessonURL=id=>'#lesson/'+id;
 const exercisesURL=(id,stage)=>'#exercise/'+id+'/'+stage;
 const route=()=>location.hash.slice(1).split('/');
@@ -58,7 +59,7 @@ async function sync(){
   $('sync-status')?.replaceChildren(syncStatus);
   try{
     await synchronize(remoteDriver(client,owner),()=>uid===owner?data:driver.read(owner).state,merged=>{
-      if(uid===owner){data=merge(data,merged);if(!exercise&&!flash&&!assessment)language=data.profile.language;saveLocal();return data;}
+      if(uid===owner){data=merge(data,merged);if(!exercise&&!flash&&!assessment&&!['words','games','rewards'].includes(route()[0]))language=data.profile.language;saveLocal();return data;}
       return merged;
     });
     if(uid===owner)syncStatus='A szinkronizálás sikerült.';
@@ -79,6 +80,11 @@ function record(kind,lesson,seconds,answers=[],completed=false){
   data={...data,events:[...data.events,event]};
   save();
 }
+function saveStudioRound(groups,seconds){
+  const at=Date.now(),runId=crypto.randomUUID(),total=Math.min(7200,Math.max(1,Math.round(seconds)));
+  const events=groups.map((group,i)=>({...group,id:crypto.randomUUID(),runId,lang:language,at,day:dayKey(new Date(at)),seconds:Math.floor(total/groups.length)+(i<total%groups.length?1:0),completed:false}));
+  data={...data,events:[...data.events,...events]};save();
+}
 function speak(text){
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){notice('A böngészőben nem érhető el a felolvasás.');return;}
   speechSynthesis.cancel();
@@ -94,6 +100,7 @@ function bindAudio(){
 }
 const say=text=>`<button class="btn" type="button" aria-label="Példamondat felolvasása" data-say="${escape(text)}">Felolvasás</button>`;
 const title=(name,summary)=>`<header><h1>${name}</h1><p class="muted">${summary}</p></header>`;
+const studio=createStudio({getContext:()=>({lang:language,events:data.events,entries:catalog[language]}),render,saveRound:saveStudioRound,escape,link,tag,meter,title,say,notice,bindAudio});
 function lessonCards(lessons,completed){
   return `<div class="grid">${lessons.map(l=>`<a class="card card-link" href="${lessonURL(l.id)}">${tag(l.level+' · '+l.topic)}<h3>${l.title}</h3><span class="muted">${completed.has(l.id)?'✓ Befejezve':'Lecke megnyitása'}</span></a>`).join('')}</div>`;
 }
@@ -101,7 +108,7 @@ const suggested=(lessons,completed)=>lessons.find(l=>!completed.has(l.id))||less
 function home(){
   const m=stat(), lessons=catalog[language].filter(l=>['A1','A2'].includes(l.level)), next=plan()[0]?.lesson||suggested(lessons,m.completed), today=m.days.at(-1).seconds, goal=data.profile.goal;
   const first=catalog[language][0];
-  return `<section class="hero"><div><p class="eyebrow">${languages[language].toUpperCase()} NYELVTANI AKADÉMIA</p><h1>Értsd a nyelvtant.<br>Használd magabiztosan.</h1><p>Tanulj magyar magyarázatokkal, gyakorolj példamondatokon, és haladj a saját tempódban.</p><div class="actions">${link(lessonURL(next.id),'Ajánlott lecke','primary')}${link(lessonURL(first.id),'A0 előkészítő')}${link('#handbook','Nyelvtani kézikönyv')}${link('#coach','Személyre szabott terv')}</div></div><div class="orbit" aria-hidden="true"><span class="orbit-core">Aa</span><i class="orb"></i></div></section>
+  return `<section class="hero"><div><p class="eyebrow">${languages[language].toUpperCase()} NYELVTANI AKADÉMIA</p><h1>Értsd a nyelvtant.<br>Használd magabiztosan.</h1><p>Tanulj magyar magyarázatokkal, gyakorolj példamondatokon, és haladj a saját tempódban.</p><div class="actions">${link(lessonURL(next.id),'Ajánlott lecke','primary')}${link(lessonURL(first.id),'A0 előkészítő')}${link('#handbook','Nyelvtani kézikönyv')}${link('#coach','Személyre szabott terv')}${link('#words','Szókincstár')}${link('#games','Minijátékok')}</div></div><div class="orbit" aria-hidden="true"><span class="orbit-core">Aa</span><i class="orb"></i></div></section>
   <div class="grid section"><section class="card stat">Mai tanulás<strong>${minutes(today)} / ${goal} perc</strong>${meter(today,goal*60)}</section><section class="card stat">Befejezett A1–A2 leckék<strong>${lessons.filter(l=>m.completed.has(l.id)).length} / ${lessons.length}</strong><a class="muted" href="#map">Tudástérkép</a></section><section class="card stat">Célszint<strong>${data.profile.target}</strong><a class="muted" href="#profile">Cél módosítása</a></section></div>
   <section class="section"><div class="row between"><h2>Javasolt következő leckék</h2><a href="#map">Összes lecke</a></div>${lessonCards([...lessons.filter(l=>!m.completed.has(l.id)),...lessons.filter(l=>m.completed.has(l.id))].slice(0,3),m.completed)}</section>`;
 }
@@ -396,12 +403,14 @@ function render(focus=false){
   for(const lang of Object.keys(languages))$(lang).setAttribute('aria-pressed',String(lang===language));
   if(!known){main.innerHTML=title('A lap nem található','A lecke ezen a nyelven nem érhető el.')+link('#map','Tudástérkép','primary');}
   else{
-    const template={home,map:mapView,handbook,coach,placement,verbs,lesson:()=>lessonView(l),practice,exercise:()=>exerciseView(l,stage),cards:()=>cards(l),progress,profile};
+    const template={home,map:mapView,handbook,coach,placement,verbs,words:studio.words,games:studio.games,rewards:studio.rewards,lesson:()=>lessonView(l),practice,exercise:()=>exerciseView(l,stage),cards:()=>cards(l),progress,profile};
     main.innerHTML=template[view]();
     if(view==='profile')bindProfile();
     if(view==='handbook')bindHandbook();
     if(view==='placement')bindPlacement();
     if(view==='verbs')bindVerbs();
+    if(view==='words')studio.bindWords(main);
+    if(view==='games')studio.bindGames(main,speak);
     if(view==='exercise')bindExercise(l,stage);
     if(view==='cards')bindCards(l);
     if(view==='map'){
@@ -423,13 +432,13 @@ function onSession(event,active){
   if(owner===uid){if(recoveryMode)render();return;}
   clearTimeout(syncTimer);pendingSync=false;syncStatus='';uid=owner;
   if(!owner)recoveryMode=false;
-  local=driver.read(uid);data=local.state;language=data.profile.language;exercise=null;flash=null;assessment=null;selectedLevel='A1';currentTool=0;
+  local=driver.read(uid);data=local.state;language=data.profile.language;exercise=null;flash=null;assessment=null;studio.reset();selectedLevel='A1';currentTool=0;
   render();
   if(uid){pendingSync=true;sync();}
 }
 for(const lang of Object.keys(languages))$(lang).onclick=()=>{
   if(language===lang)return;
-  language=lang;exercise=null;flash=null;assessment=null;currentTool=0;selectedLevel='A1';changeProfile({language});render();
+  language=lang;exercise=null;flash=null;assessment=null;studio.reset();currentTool=0;selectedLevel='A1';changeProfile({language});render();
 };
 function setTheme(theme){
   document.documentElement.dataset.theme=theme;
@@ -439,7 +448,7 @@ function setTheme(theme){
 }
 try{if(localStorage.getItem('lingvoria:theme')==='light')setTheme('light');}catch{}
 $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-window.addEventListener('hashchange',()=>{if(location.hash==='#main'){main.focus();return;}exercise=null;flash=null;assessment=null;window.speechSynthesis?.cancel();render(true);});
+window.addEventListener('hashchange',()=>{if(location.hash==='#main'){main.focus();return;}exercise=null;flash=null;assessment=null;studio.reset();window.speechSynthesis?.cancel();render(true);});
 window.addEventListener('online',sync);
 window.addEventListener('focus',()=>{if(uid)sync();});
 render();
