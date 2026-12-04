@@ -259,6 +259,10 @@ function bindCards(l){
 }
 function progress(){
   const m=stat(), all=catalog[language], max=Math.max(1,...m.days.map(d=>d.seconds));
+  const trend=m.days.map(d=>{
+    const answers=m.events.filter(e=>e.day===d.key).flatMap(e=>e.answers).filter(a=>a.status!=='unknown');
+    return {...d,total:answers.length,correct:answers.filter(a=>a.status==='correct').length};
+  });
   const topics=[...new Set(all.map(l=>l.topic))];
   const topicStats=topics.map(topic=>{
     const ids=all.filter(l=>l.topic===topic).map(l=>l.id);
@@ -269,6 +273,7 @@ function progress(){
   const targets=topicStats.filter(x=>x.correct<x.results.length).sort((a,b)=>a.correct/a.results.length-b.correct/b.results.length).slice(0,3);
   return title('Fejlődés',languages[language]+' tanulási adatok')+link('#coach','Kompetenciák és ismétlési naptár','primary')+`<div class="grid"><section class="card stat">Befejezett leckék<strong>${m.completed.size}</strong></section><section class="card stat">Gyakorlási idő<strong>${minutes(m.seconds)} perc</strong></section><section class="card stat">Korábbi hibák<strong>${m.errors.length}</strong></section></div>
   <section class="card section"><h2>Aktivitás az elmúlt hét napban</h2><div class="bars">${m.days.map(d=>`<div class="bar"><i style="height:${d.seconds/max*100}%" aria-hidden="true"></i><strong>${minutes(d.seconds)} p</strong><span>${d.key.slice(5).replace('-','.')}</span></div>`).join('')}</div></section>
+  <section class="card section"><h2>Válaszpontosság az elmúlt hét napban</h2><p class="muted">Értékelhető válaszok aránya; a feladatok nehézsége eltérhet. Üres nap nem számít nullának.</p>${trend.map(d=>`<div class="section"><div class="row between"><span>${d.key.slice(5).replace('-','.')}</span><strong>${d.total?Math.round(d.correct/d.total*100)+'% · '+d.total+' válasz':'Nincs adat'}</strong></div>${d.total?meter(d.correct,d.total):''}</div>`).join('')}</section>
   <div class="grid two section"><section class="card"><h2>Témakörönkénti teljesítmény</h2>${topicStats.map(s=>`<p class="row between"><span>${s.topic}</span><strong>${s.results.length?s.correct+' / '+s.results.length:'Nincs adat'}</strong></p>`).join('')}</section>
   <section class="card"><h2>Ajánlott ismétlés</h2>${targets.length?targets.map(t=>`<p><a href="${exercisesURL(m.errors.find(error=>all.find(l=>l.id===error.lesson)?.topic===t.topic)?.lesson||all.find(l=>l.topic===t.topic).id,'practice')}">${t.topic} · Gyakorlás</a></p>`).join(''):'<p class="muted">A gyakorlatok után itt jelennek meg az ismétlendő témakörök.</p>'}
   <h2 class="section">Befejezett leckék</h2>${m.completed.size?all.filter(l=>m.completed.has(l.id)).map(l=>`<p><a href="${lessonURL(l.id)}">${l.title}</a></p>`).join(''):'<p class="muted">A sikeres leckezárók után itt jelennek meg a leckék.</p>'}</section></div>
