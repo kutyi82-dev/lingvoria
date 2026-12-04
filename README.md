@@ -74,3 +74,16 @@ A 24 meglévő A1 lecke két további magyar nyelvű magyarázatot kapott. Mindk
 Az A2 tananyag első bővítése nem teljes CEFR-tanmenet, a B1–C1 szintek továbbra is előkészületben vannak. A szintfelmérés és az időzített adaptív ismétlés későbbi fejlesztési fázis. A korábbi leckeazonosítók, eseményformátum, adatbázis, hitelesítés és CAPTCHA változatlanok, új SQL-migráció nem szükséges.
 
 Ellenőrzés: npm test, majd az éles felületen a Kézikönyv keresője, szintszűrője, táblázatai, mindkét nyelv A2 leckéi és egy korábbi profil mentett eredményei. Mobilon is ellenőrizd a táblázatok vízszintes görgetését.
+
+## 1.2 – Intelligens nyelvtanulás
+
+- Nyelvenként 16 önálló, A1–A2 nyelvtani szintfelmérő kérdés (8–8), a végén magyarázatok és kapcsolódó leckék. A felmérés tájékoztató jellegű, nem CEFR-minősítés. Nem zár le leckéket. A kihagyott kérdés a felmérésben hibásnak számít.
+- A Tanulási terv a fiók és a kiválasztott nyelv utolsó legfeljebb 12 értékelhető válaszát használja leckénként. A még nem mért tudás külön jelölést kap. A korábbi hibák, esedékes ismétlések, nem megerősített és új leckék alapján ajánl legfeljebb öt következő lépést, a célszint figyelembevételével.
+- Adaptív gyakorlás: legfeljebb öt különböző feladat körönként, a korábbi hibák előresorolásával; a segített, normál, haladó mód a korábbi válaszok alapján változik a körök között. A segített mód lenyitható szabályt ad. A feladatok a szerzői bankból származnak.
+- Ismétlés: 1, 3, 7, 14, 30 nap az egymást követő, legalább két értékelhető választ és 80% helyességet tartalmazó sikeres körök alapján. Egy hibás kör visszaállítja az intervallumot. Nincs automatikus e-mailes értesítés.
+- Kereshető igeragozó: 16 angol és 16 német ige, előre megadott alakokkal. Fejlődés: leckénkénti kompetenciák, esedékesség és hét napos válaszpontossági trend.
+- Négy új A2 lecke és 28 feladat; a teljes katalógus 46 lecke. A B1–C1 és a teljes nyelvvizsga-felkészítés későbbi bővítés.
+
+A felmérő egy-egy meglévő tanulási eseménybe menti a válaszokat, opcionális mode/runId/level mezőkkel, így a v1 állapotformátum, a meglévő események és a Supabase táblák változatlanok. A többi ajánlás az eseményekből számítódik. Az új tananyag és felmérő még nem esett át független nyelvtanári lektoráláson.
+
+Ellenőrzés: npm test, node --check js/app.js, majd mindkét nyelven a felmérés végigjátszása, az ajánlások és az igeragozó ellenőrzése, adaptív körök és szinkronizálás két böngészőből.

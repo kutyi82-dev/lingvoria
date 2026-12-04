@@ -12,9 +12,9 @@ for(const [lang,entries] of Object.entries(catalog)){
   test(lang+' A0/A1/A2 katalógus és feladatbank',()=>{
     assert.equal(entries.filter(x=>x.level==='A0').length,1);
     assert.equal(entries.filter(x=>x.level==='A1').length,12);
-    assert.equal(entries.filter(x=>x.level==='A2').length,8);
+    assert.equal(entries.filter(x=>x.level==='A2').length,10);
     assert.ok(entries.filter(x=>x.level==='A1').every(x=>x.rules.length>=4));
-    assert.equal(entries.filter(x=>x.level==='A2').reduce((n,x)=>n+x.practice.length+x.quiz.length,0),56);
+    assert.equal(entries.filter(x=>x.level==='A2').reduce((n,x)=>n+x.practice.length+x.quiz.length,0),70);
     assert.equal(new Set(entries.map(x=>x.id)).size,entries.length);
     for(const entry of entries){
       assert.ok(entry.why&&entry.rules.length>=2&&entry.table.length>=2&&entry.examples.length>=2&&entry.mistake.length===3);
@@ -110,8 +110,8 @@ test('Kizárólag publishable kulcs és HTTPS, a mentési hiba továbbadódik',a
 });
 
 test('Kézikönyv: ékezetfüggetlen keresés, szintszűrés és üres találat',()=>{
-  assert.equal(searchLessons(catalog.en).length,21);
-  assert.equal(searchLessons(catalog.de,'','A2').length,8);
+  assert.equal(searchLessons(catalog.en).length,23);
+  assert.equal(searchLessons(catalog.de,'','A2').length,10);
   assert.ok(searchLessons(catalog.en,'present perfect','A2').some(l=>l.id==='a2-present-perfect'));
   assert.ok(searchLessons(catalog.de,'mellekmondat','A2').some(l=>l.id==='a2-subordinate'));
   assert.deepEqual(searchLessons(catalog.en,'zzzzzzzz'),[]);
