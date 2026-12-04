@@ -51,6 +51,44 @@ business:[
 ['confirm','bestätigen','bestätigen','megerősíteni','Please confirm the date.','Bitte bestätigen Sie den Termin.','Kérem, erősítse meg az időpontot.'],
 ['available','verfügbar','verfügbar','elérhető','The product is available.','Das Produkt ist verfügbar.','A termék elérhető.']]
 };
+const additional={
+daily:[
+['habit','Gewohnheit','die Gewohnheit','szokás','Changing a habit takes time.','Eine Gewohnheit zu ändern braucht Zeit.','Egy szokás megváltoztatása időbe telik.'],
+['avoid','vermeiden','vermeiden','elkerülni','We try to avoid unnecessary stress.','Wir versuchen, unnötigen Stress zu vermeiden.','Igyekszünk elkerülni a felesleges stresszt.'],
+['responsibility','Verantwortung','die Verantwortung','felelősség','She takes responsibility for her decisions.','Sie übernimmt Verantwortung für ihre Entscheidungen.','Felelősséget vállal a döntéseiért.'],
+['improve','verbessern','verbessern','javítani','I want to improve my English.','Ich möchte mein Englisch verbessern.','Szeretném fejleszteni az angoltudásomat.']],
+work:[
+['requirement','Anforderung','die Anforderung','követelmény','We meet all the requirements.','Wir erfüllen alle Anforderungen.','Minden követelménynek megfelelünk.'],
+['experience','Erfahrung','die Erfahrung','tapasztalat','She has gained valuable experience.','Sie hat wertvolle Erfahrung gesammelt.','Értékes tapasztalatot szerzett.'],
+['application','Bewerbung','die Bewerbung','álláspályázat','I submitted my application yesterday.','Ich habe gestern meine Bewerbung eingereicht.','Tegnap benyújtottam az álláspályázatomat.'],
+['feedback','Rückmeldung','die Rückmeldung','visszajelzés','Thank you for your feedback.','Vielen Dank für Ihre Rückmeldung.','Köszönöm a visszajelzését.']],
+travel:[
+['delay','Verspätung','die Verspätung','késés','The train is delayed.','Der Zug hat Verspätung.','Késik a vonat.'],
+['destination','Reiseziel','das Reiseziel','úti cél','We have reached our destination.','Wir haben unser Reiseziel erreicht.','Megérkeztünk az úti célunkhoz.'],
+['cancel','stornieren','stornieren','lemondani','I would like to cancel my reservation.','Ich möchte meine Reservierung stornieren.','Szeretném lemondani a foglalásomat.'],
+['accommodation','Unterkunft','die Unterkunft','szállás','We are looking for accommodation.','Wir suchen eine Unterkunft.','Szállást keresünk.']],
+family:[
+['relationship','Beziehung','die Beziehung','kapcsolat','They have a good relationship.','Sie haben eine gute Beziehung.','Jó a kapcsolatuk.'],
+['support','Unterstützung','die Unterstützung','támogatás','We appreciate your support.','Wir schätzen Ihre Unterstützung.','Nagyra értékeljük a támogatását.'],
+['upbringing','Erziehung','die Erziehung','nevelés','Upbringing influences behaviour.','Die Erziehung beeinflusst das Verhalten.','A nevelés befolyásolja a viselkedést.'],
+['relative','Verwandte','der Verwandte','rokon (férfi)','He is a distant relative.','Er ist ein entfernter Verwandter.','Ő egy távoli rokon.']],
+shopping:[
+['refund','Rückerstattung','die Rückerstattung','visszatérítés','I would like to request a refund.','Ich möchte eine Rückerstattung beantragen.','Szeretnék visszatérítést kérni.'],
+['discount','Rabatt','der Rabatt','kedvezmény','Is there a discount?','Gibt es einen Rabatt?','Van kedvezmény?'],
+['quality','Qualität','die Qualität','minőség','The quality has improved.','Die Qualität hat sich verbessert.','A minőség javult.'],
+['warranty','Garantie','die Garantie','garancia','How long is the warranty valid?','Wie lange gilt die Garantie?','Meddig érvényes a garancia?']],
+health:[
+['symptom','Symptom','das Symptom','tünet','When did the symptoms start?','Wann haben die Symptome begonnen?','Mikor kezdődtek a tünetek?'],
+['treatment','Behandlung','die Behandlung','kezelés','The treatment begins tomorrow.','Die Behandlung beginnt morgen.','A kezelés holnap kezdődik.'],
+['recovery','Genesung','die Genesung','felépülés','I wish you a speedy recovery.','Ich wünsche Ihnen eine schnelle Genesung.','Mielőbbi felépülést kívánok.'],
+['prevention','Vorbeugung','die Vorbeugung','megelőzés','Prevention is important.','Vorbeugung ist wichtig.','A megelőzés fontos.']],
+business:[
+['revenue','Umsatz','der Umsatz','árbevétel','Revenue increased last year.','Der Umsatz ist letztes Jahr gestiegen.','Tavaly nőtt az árbevétel.'],
+['profit','Gewinn','der Gewinn','nyereség','The company made a profit.','Das Unternehmen erzielte einen Gewinn.','A vállalat nyereséget ért el.'],
+['negotiate','verhandeln','verhandeln','tárgyalni','We need to negotiate the terms.','Wir müssen die Bedingungen verhandeln.','Tárgyalnunk kell a feltételekről.'],
+['agreement','Vereinbarung','die Vereinbarung','megállapodás','We reached an agreement.','Wir haben eine Vereinbarung getroffen.','Megállapodásra jutottunk.']]
+};
+for(const [topic,items] of Object.entries(additional))rows[topic].push(...items);
 export const vocabulary=Object.fromEntries(['en','de'].map(lang=>[lang,Object.entries(rows).flatMap(([topic,items])=>items.map(([id,de,display,hu,enExample,deExample,translation])=>({id:'vocab-'+id,topic,word:lang==='en'?id:display,search:lang==='en'?id:de,hu,example:lang==='en'?enExample:deExample,translation})))]));
 export function searchVocabulary(lang,query='',topic='all'){
   const terms=fold(query).trim().split(/\s+/).filter(Boolean);
