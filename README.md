@@ -87,3 +87,13 @@ Ellenőrzés: npm test, majd az éles felületen a Kézikönyv keresője, szints
 A felmérő egy-egy meglévő tanulási eseménybe menti a válaszokat, opcionális mode/runId/level mezőkkel, így a v1 állapotformátum, a meglévő események és a Supabase táblák változatlanok. A többi ajánlás az eseményekből számítódik. Az új tananyag és felmérő még nem esett át független nyelvtanári lektoráláson.
 
 Ellenőrzés: npm test, node --check js/app.js, majd mindkét nyelven a felmérés végigjátszása, az ajánlások és az igeragozó ellenőrzése, adaptív körök és szinkronizálás két böngészőből.
+
+## 1.3 – Szókincs és nyelvi minijátékok
+
+A Szókincstár nyelvenként 42 szócikket tartalmaz 7 témakörben, német főneveknél névelővel, példamondattal, magyar jelentéssel és felolvasással. Keresés, témaszűrés, kétirányú önértékelt kártyák, 10 kártyás körök és 1/3/7/14/30 napos ismétlés; a nem ismert szó azonnal ismételhető. A kártyaválaszok egyenként mentődnek. Az önértékelés nem automatikus tudásmérés és nem ad XP-t.
+
+A Minijátékok hét módja: Mondatépítő, Nyelvtani detektív, Időutazó (németül jelen/múlt és szórend), Fordítási kihívás, Hallásértés, Diktálás, Élethelyzetek. Legfeljebb 6 kérdés körönként. A fordítási eltérés nem automatikusan hiba, hanem nem értékelt válasz. A hallásértés és diktálás a böngésző beszédszintézisét használja, mikrofont vagy külső hangszolgáltatást nem igényel; az elérhető hangok eszközfüggők. A játékok végén a leckeazonosítóhoz kapcsolható válaszok a tanulási eseményekhez kerülnek, de nem zárnak le leckét.
+
+Motiváció: 10 XP helyes automatikus válaszonként, 20 XP lezárt leckénként (ismételt lezárás is számít), napok sorozata, játékkörök, négy feltételes jelvény és napi 10 helyes válasz kihívás. Az értékek a fiók eseményeiből számítódnak nyelvenként, nem versenyranglista. A jelvények aktuális feltételeket mutatnak, nem állandó trófeák. Nincs új adatbázismigráció; a v1 mentési struktúrát használjuk opcionális mode/runId/game mezőkkel.
+
+Négy új A2 lecke és 28 feladat; összesen 50 lecke. A tananyag továbbra sem teljes CEFR-kurzus, és nem esett át független tanári lektoráláson. Éles teszt: mindkét nyelven keress szót, fordíts meg kártyát, értékeld és ellenőrizd a következő ismétlést, játssz végig egy-egy kört mind a hét módban, ellenőrizd a felolvasást, az XP-t és a két böngészős szinkronizálást. A bejelentkezési és CAPTCHA-kód nem változott.

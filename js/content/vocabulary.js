@@ -1,0 +1,69 @@
+import {fold} from '../handbook.js';
+export const topics={daily:'Hétköznapok',work:'Munka',travel:'Utazás',family:'Család',shopping:'Vásárlás',health:'Egészség',business:'Üzleti kommunikáció'};
+const rows={
+daily:[
+['breakfast','Frühstück','das Frühstück','reggeli','I have breakfast at seven.','Ich frühstücke um sieben.','Hétkor reggelizem.'],
+['appointment','Termin','der Termin','időpont','I have an appointment today.','Ich habe heute einen Termin.','Ma van egy időpontom.'],
+['key','Schlüssel','der Schlüssel','kulcs','Where is my key?','Wo ist mein Schlüssel?','Hol van a kulcsom?'],
+['cook','kochen','kochen','főzni','I cook every day.','Ich koche jeden Tag.','Minden nap főzök.'],
+['early','früh','früh','korán','I get up early.','Ich stehe früh auf.','Korán kelek.'],
+['clean','putzen','putzen','takarítani','We clean the kitchen.','Wir putzen die Küche.','Kitakarítjuk a konyhát.']],
+work:[
+['meeting','Besprechung','die Besprechung','megbeszélés','The meeting starts at nine.','Die Besprechung beginnt um neun.','A megbeszélés kilenckor kezdődik.'],
+['colleague','Kollege','der Kollege','munkatárs (férfi)','My colleague works here.','Mein Kollege arbeitet hier.','A munkatársam itt dolgozik.'],
+['report','Bericht','der Bericht','jelentés','I am writing a report.','Ich schreibe einen Bericht.','Jelentést írok.'],
+['deadline','Frist','die Frist','határidő','The deadline is tomorrow.','Die Frist endet morgen.','Holnap jár le a határidő.'],
+['office','Büro','das Büro','iroda','She is in the office.','Sie ist im Büro.','Az irodában van.'],
+['explain','erklären','erklären','elmagyarázni','Can you explain this?','Kannst du das erklären?','El tudod ezt magyarázni?']],
+travel:[
+['station','Bahnhof','der Bahnhof','vasútállomás','Where is the station?','Wo ist der Bahnhof?','Hol van a vasútállomás?'],
+['ticket','Fahrkarte','die Fahrkarte','menetjegy','I need a ticket.','Ich brauche eine Fahrkarte.','Szükségem van egy menetjegyre.'],
+['luggage','Gepäck','das Gepäck','poggyász','My luggage is here.','Mein Gepäck ist hier.','Itt van a poggyászom.'],
+['reservation','Reservierung','die Reservierung','foglalás','I have a reservation.','Ich habe eine Reservierung.','Van foglalásom.'],
+['arrive','ankommen','ankommen','megérkezni','We arrive at six.','Wir kommen um sechs an.','Hatkor érkezünk.'],
+['platform','Bahnsteig','der Bahnsteig','peron','The train leaves from platform two.','Der Zug fährt von Bahnsteig zwei ab.','A vonat a kettes peronról indul.']],
+family:[
+['mother','Mutter','die Mutter','anya','My mother lives nearby.','Meine Mutter wohnt in der Nähe.','Anyukám a közelben lakik.'],
+['father','Vater','der Vater','apa','My father likes music.','Mein Vater mag Musik.','Apukám szereti a zenét.'],
+['child','Kind','das Kind','gyermek','The child is playing.','Das Kind spielt.','A gyermek játszik.'],
+['sister','Schwester','die Schwester','lánytestvér','My sister is studying.','Meine Schwester lernt.','A lánytestvérem tanul.'],
+['brother','Bruder','der Bruder','fiútestvér','My brother is tall.','Mein Bruder ist groß.','A fiútestvérem magas.'],
+['parents','Eltern','die Eltern','szülők','My parents are at home.','Meine Eltern sind zu Hause.','A szüleim otthon vannak.']],
+shopping:[
+['price','Preis','der Preis','ár','The price is too high.','Der Preis ist zu hoch.','Az ár túl magas.'],
+['receipt','Kassenbon','der Kassenbon','nyugta','Can I have the receipt?','Kann ich den Kassenbon haben?','Megkaphatom a nyugtát?'],
+['size','Größe','die Größe','méret','What size do you need?','Welche Größe brauchen Sie?','Milyen méretre van szüksége?'],
+['cash','Bargeld','das Bargeld','készpénz','I pay in cash.','Ich bezahle bar.','Készpénzzel fizetek.'],
+['cheap','günstig','günstig','olcsó','This jacket is cheap.','Diese Jacke ist günstig.','Ez a kabát olcsó.'],
+['buy','kaufen','kaufen','vásárolni','I want to buy a book.','Ich möchte ein Buch kaufen.','Szeretnék venni egy könyvet.']],
+health:[
+['pain','Schmerz','der Schmerz','fájdalom','The pain is getting worse.','Der Schmerz wird stärker.','A fájdalom erősödik.'],
+['doctor','Arzt','der Arzt','orvos (férfi)','I need to see a doctor.','Ich muss zum Arzt.','Orvoshoz kell mennem.'],
+['medicine','Medikament','das Medikament','gyógyszer','I need my medicine.','Ich brauche mein Medikament.','Szükségem van a gyógyszeremre.'],
+['pharmacy','Apotheke','die Apotheke','gyógyszertár','The pharmacy is open.','Die Apotheke ist geöffnet.','A gyógyszertár nyitva van.'],
+['tired','müde','müde','fáradt','I am very tired.','Ich bin sehr müde.','Nagyon fáradt vagyok.'],
+['rest','sich ausruhen','sich ausruhen','pihenni','You should rest.','Du solltest dich ausruhen.','Pihenned kellene.']],
+business:[
+['customer','Kunde','der Kunde','ügyfél (férfi)','The customer has a question.','Der Kunde hat eine Frage.','Az ügyfélnek van egy kérdése.'],
+['invoice','Rechnung','die Rechnung','számla','Please send me the invoice.','Bitte schicken Sie mir die Rechnung.','Kérem, küldje el a számlát.'],
+['contract','Vertrag','der Vertrag','szerződés','We have signed the contract.','Wir haben den Vertrag unterschrieben.','Aláírtuk a szerződést.'],
+['offer','Angebot','das Angebot','ajánlat','Thank you for your offer.','Vielen Dank für Ihr Angebot.','Köszönöm az ajánlatát.'],
+['confirm','bestätigen','bestätigen','megerősíteni','Please confirm the date.','Bitte bestätigen Sie den Termin.','Kérem, erősítse meg az időpontot.'],
+['available','verfügbar','verfügbar','elérhető','The product is available.','Das Produkt ist verfügbar.','A termék elérhető.']]
+};
+export const vocabulary=Object.fromEntries(['en','de'].map(lang=>[lang,Object.entries(rows).flatMap(([topic,items])=>items.map(([id,de,display,hu,enExample,deExample,translation])=>({id:'vocab-'+id,topic,word:lang==='en'?id:display,search:lang==='en'?id:de,hu,example:lang==='en'?enExample:deExample,translation})))]));
+export function searchVocabulary(lang,query='',topic='all'){
+  const terms=fold(query).trim().split(/\s+/).filter(Boolean);
+  return (vocabulary[lang]??[]).filter(v=>(topic==='all'||v.topic===topic)&&terms.every(t=>fold([v.word,v.search,v.hu,v.example,v.translation].join(' ')).includes(t)));
+}
+export function vocabularySchedule(words,events,lang,now=Date.now()){
+  const byId=new Map(words.map(w=>[w.id,[]]));
+  for(const e of events)if(e.lang===lang&&byId.has(e.lesson)&&e.kind==='cards'&&e.answers.length===1&&['correct','incorrect'].includes(e.answers[0].status))byId.get(e.lesson).push(e);
+  return words.map(word=>{
+    const rounds=byId.get(word.id).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+    let streak=0;for(const e of rounds)streak=e.answers[0].status==='correct'?streak+1:0;
+    const interval=streak?[1,3,7,14,30][Math.min(4,streak-1)]:0;
+    const dueAt=rounds.length?rounds.at(-1).at+interval*86400000:null;
+    return {word,streak,dueAt,due:dueAt===null||dueAt<=now,seen:rounds.length>0};
+  });
+}

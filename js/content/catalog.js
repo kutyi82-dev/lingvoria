@@ -4,7 +4,8 @@ import {enA2} from './en-a2.js';
 import {deA2} from './de-a2.js';
 import {enrichLessons} from './a1-notes.js';
 import {enExtra,deExtra} from './a2-extra.js';
-export const catalog = {en:[...enrichLessons('en',en),...enA2,...enExtra],de:[...enrichLessons('de',de),...deA2,...deExtra]};
+import {enStudio,deStudio} from './studio-lessons.js';
+export const catalog = {en:[...enrichLessons('en',en),...enA2,...enExtra,...enStudio],de:[...enrichLessons('de',de),...deA2,...deExtra,...deStudio]};
 export const languages = {en:'Angol',de:'Német'};
 export const levels = ['A0','A1','A2','B1','B2','C1'];
 export const tools = {
