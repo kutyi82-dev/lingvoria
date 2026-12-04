@@ -49,14 +49,14 @@ export function adaptiveTasks(lesson,stat,events,lang,random=Math.random){
     hint:difficulty==='guided'?lesson.rules[0]:''}));
 }
 export function placementSummary(answers){
-  const levels=['A1','A2','B1','B2'].map(level=>{
+  const levels=['A1','A2','B1','B2','C1'].map(level=>{
     const group=answers.filter(a=>a.level===level);
     const correct=group.filter(a=>a.status==='correct').length;
     return {level,total:group.length,correct,rate:group.length?correct/group.length:null};
   });
   const first=levels.find(l=>l.rate===null||l.rate<.75);
-  const start=first?(first.rate===null?first.level+' felmérése javasolt':first.level):'B2 ismétlés / továbblépés';
-  return {levels,start,startLevel:first?.level??'B2'};
+  const start=first?(first.rate===null?first.level+' felmérése javasolt':first.level):'C1 ismétlés / továbblépés';
+  return {levels,start,startLevel:first?.level??'C1'};
 }
 export function latestPlacement(events,lang){
   const runs=events.filter(e=>e.lang===lang&&e.mode==='placement'&&typeof e.runId==='string').sort((a,b)=>b.at-a.at||b.id.localeCompare(a.id));

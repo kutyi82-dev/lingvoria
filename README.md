@@ -118,3 +118,8 @@ Az írás és a beszéd mintamegoldást és négy önértékelési szempontot ad
 
 A szókincstár 105–105 szócikkre nőtt (70 új), több állandó szókapcsolattal és vonzattal. Meglévő szókincsazonosítók, v1 mentési struktúra, Supabase és CAPTCHA változatlanok. Új opcionális eseménymezők: examLevel, examSkill, examMode, selfDone, selfTotal. A tananyag nem akkreditált vizsgasor és még nem lektorált. Éles ellenőrzés: mindkét nyelv mindkét szintjén próbavizsga, hang, visszalépés, lejárat, önértékelés és profilváltás.
 
+## 3.0 – Felsőfokú Nyelvtani Akadémia
+
+Nyelvenként tíz C1 lecke, 60 új gyakorló és leckezáró feladat, tíz külön szintfelmérő kérdés. Összesen 118 lecke, 50 szintfelmérő kérdés nyelvenként, 22 kézikönyvi táblázat. A C1 szintzáró 10 kérdés, a 75%-os küszöbhöz 8 helyes válasz szükséges. A korábbi felmérések eredményei megmaradnak, a még nem mért C1 szint nem kap automatikus minősítést. Az adaptív terv a beállított célszintet továbbra is figyelembe veszi.
+
+A Nyelvvizsga menüpont C1 szintjén nyelvenként 5 olvasási, 5 hallásértési és 14 nyelvtani kérdés, 220–260 szavas esszéfeladat és 4–5 perces érvelő monológ érhető el. A 24 kérdéses, 45 perces próbavizsga az objektíven értékelhető kérdéseket használja. Az írás és beszéd önértékelés, nem automatikus pontozás; a monológ mintája rövid vázlat. A szövegek és kérdések saját szerzői minták, nem hivatalos vizsgafeladatok, a próba és a gyakorlás ugyanazt a bankot használja. A szókincstár 126–126 szócikket tartalmaz (42 új). A v1 mentési struktúra és a Supabase/CAPTCHA konfiguráció változatlan. Független tanári lektorálás és éles böngészős teszt szükséges. Nem teljes C1 képzés, és nem igazol CEFR-szintet.

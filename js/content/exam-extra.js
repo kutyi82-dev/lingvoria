@@ -1,3 +1,4 @@
+import {c1Extra} from './exam-c1.js';
 export const examExtra={
   "en": {
     "B1": [
@@ -124,3 +125,5 @@ export const examExtra={
     ]
   }
 };
+
+for(const lang of ['en','de'])examExtra[lang].C1=c1Extra[lang];

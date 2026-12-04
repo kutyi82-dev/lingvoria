@@ -45,17 +45,17 @@ test('Tanulási terv a gyenge témát és új leckét ajánlja, figyelembe veszi
   assert.ok(plan.every(s=>['A0','A1'].includes(s.lesson.level)));
   assert.equal(new Set(plan.map(s=>s.lesson.id)).size,plan.length);
 });
-test('Mindkét felmérő 40 egyértelmű kérdés, élő leckeazonosítókkal',()=>{
+test('Mindkét felmérő 50 egyértelmű kérdés, élő leckeazonosítókkal',()=>{
   for(const lang of ['en','de']){
     const tasks=placementTasks(lang,()=>.5);
-    assert.equal(tasks.length,40);
-    for(const level of ['A1','A2','B1','B2'])assert.equal(tasks.filter(t=>t.level===level).length,level.startsWith('A')?8:12);
+    assert.equal(tasks.length,50);
+    for(const level of ['A1','A2','B1','B2','C1'])assert.equal(tasks.filter(t=>t.level===level).length,level.startsWith('A')?8:level==='C1'?10:12);
     for(const t of tasks){
       assert.ok(catalog[lang].some(l=>l.id===t.lesson&&l.level===t.level));
       assert.equal(t.options.filter(o=>evaluate(t,o).status==='correct').length,1);
     }
     const correct=tasks.map(t=>({...t,status:'correct'}));
-    assert.equal(placementSummary(correct).start,'B2 ismétlés / továbblépés');
+    assert.equal(placementSummary(correct).start,'C1 ismétlés / továbblépés');
     assert.equal(placementSummary(correct.map(t=>({...t,status:t.level==='A1'?'incorrect':'correct'}))).start,'A1');
   }
 });
@@ -87,14 +87,14 @@ test('Korábbi A1–A2 felmérést megőrizzük, a B1/B2 nem mért szint',()=>{
   const old=answers.map((a,i)=>event('old'+i,now,[answer('correct')],'en',{lesson:a.lesson,mode:'placement',runId:'old',level:a.level}));
   assert.equal(latestPlacement(old,'en').startLevel,'B1');
 });
-test('Szintzárók A0–B2, egyértelmű opciók, elkülönített eredmények',()=>{
-  for(const lang of ['en','de'])for(const [level,count] of [['A0',2],['A1',8],['A2',8],['B1',12],['B2',12]]){
+test('Szintzárók A0–C1, egyértelmű opciók, elkülönített eredmények',()=>{
+  for(const lang of ['en','de'])for(const [level,count] of [['A0',2],['A1',8],['A2',8],['B1',12],['B2',12],['C1',10]]){
     const tasks=placementTasks(lang,()=>.5,level);
     assert.equal(tasks.length,count);
     assert.ok(tasks.every(t=>t.level===level&&catalog[lang].some(l=>l.id===t.lesson&&l.level===level)));
     for(const t of tasks)assert.equal(t.options.filter(o=>evaluate(t,o).status==='correct').length,1,t.prompt);
   }
-  assert.deepEqual(placementTasks('en',()=>.5,'C1'),[]);
+  assert.deepEqual(placementTasks('en',()=>.5,'C2'),[]);
   const e=event('a',now,[answer('correct')],'en',{mode:'levelcheck',runId:'check1',level:'A1'});
   const data={...empty(),events:[e]};
   assert.ok(validState(data));
@@ -111,3 +111,5 @@ test('A felmérő szintjavaslata előre sorolja az új haladó leckéket, a gyen
   assert.equal(plan[1].lesson.level,'B1');
   assert.ok(learningPlan(stats,'A2',5,'B1').every(s=>['A0','A1','A2'].includes(s.lesson.level)));
 });
+
+test('Régi B2 felmérő nem minősül C1 mérésnek',()=>{const a=placementTasks('en',()=>.5).filter(t=>t.level!=='C1').map(t=>({...t,status:'correct'}));const s=placementSummary(a);assert.equal(s.startLevel,'C1');assert.equal(s.levels.at(-1).rate,null);});

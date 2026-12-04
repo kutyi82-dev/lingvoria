@@ -37,3 +37,5 @@ export function examAdvice(summary){
  if(self)return {skill:self,text:examSkills[self]+' – gyakorold a produktív készségeket is.'};
  return {skill:'mock',text:'Gyakorolj időkorláttal is, majd válassz új tananyagot. A rögzített minták nem független vizsgák.'};
 }
+
+export const examMinutes=level=>level==='C1'?45:30;
