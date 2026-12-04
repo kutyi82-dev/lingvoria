@@ -123,3 +123,21 @@ A szókincstár 105–105 szócikkre nőtt (70 új), több állandó szókapcsol
 Nyelvenként tíz C1 lecke, 60 új gyakorló és leckezáró feladat, tíz külön szintfelmérő kérdés. Összesen 118 lecke, 50 szintfelmérő kérdés nyelvenként, 22 kézikönyvi táblázat. A C1 szintzáró 10 kérdés, a 75%-os küszöbhöz 8 helyes válasz szükséges. A korábbi felmérések eredményei megmaradnak, a még nem mért C1 szint nem kap automatikus minősítést. Az adaptív terv a beállított célszintet továbbra is figyelembe veszi.
 
 A Nyelvvizsga menüpont C1 szintjén nyelvenként 5 olvasási, 5 hallásértési és 14 nyelvtani kérdés, 220–260 szavas esszéfeladat és 4–5 perces érvelő monológ érhető el. A 24 kérdéses, 45 perces próbavizsga az objektíven értékelhető kérdéseket használja. Az írás és beszéd önértékelés, nem automatikus pontozás; a monológ mintája rövid vázlat. A szövegek és kérdések saját szerzői minták, nem hivatalos vizsgafeladatok, a próba és a gyakorlás ugyanazt a bankot használja. A szókincstár 126–126 szócikket tartalmaz (42 új). A v1 mentési struktúra és a Supabase/CAPTCHA konfiguráció változatlan. Független tanári lektorálás és éles böngészős teszt szükséges. Nem teljes C1 képzés, és nem igazol CEFR-szintet.
+
+## 3.1 – Adminisztráció
+
+Az adminisztráció csak olvasási jogosultságot ad az összesített és felhasználónkénti statisztikákra. A felület nem jelenít meg jelszót, tokent, nyers válaszokat, privát szöveget vagy IP-címet. A meglévő learning_state RLS nem változik. A jogosultsági táblát csak az adatbázis tulajdonosa módosíthatja; minden admin RPC szerveroldalon ellenőrzi a bejelentkezett felhasználó azonosítóját. A normál fiók saját eredményei továbbra is hozzáférhetők.
+
+Élesítés: futtasd kizárólag a supabase/migrations/202612040002_admin_dashboard.sql fájlt a Supabase SQL Editorban, a projekt tulajdonosaként. A korábbi migrációt ne futtasd újra. Az Authentication → Users felületen másold ki a saját, már regisztrált fiókod UUID-ját. A SQL Editorban futtasd az alábbi parancsot a helyőrző helyett a saját UUID-val:
+
+```sql
+insert into public.lingvoria_admins(user_id)
+values ('SAJAT-FELHASZNALO-UUID'::uuid)
+on conflict (user_id) do nothing;
+```
+
+Visszavonás: delete from public.lingvoria_admins where user_id = 'SAJAT-FELHASZNALO-UUID'::uuid; A jogosultság visszavonása a következő RPC-nél azonnal érvényesül. A már megjelenített információ nem vonható vissza a felhasználó eszközéről. A menüpont csak szerveroldali ellenőrzés után jelenik meg. Az adatbázisban nincs automatikusan kijelölt admin.
+
+A 7/30/90 napos vagy teljes időszak szűrő a mentett események napját használja, a mai napot Budapest szerint számítja. A regisztrációs fiókmutatók teljes állományra, a többi mutató a választott időszakra vonatkozik. A napi grafikon az utolsó legfeljebb 30 aktivitásnapot mutatja az időszakból; a lista 50 fiókonként lapozható. A lezárt leckék száma felhasználónként és nyelvenként különböző sikeres leckezárókat számol. A pontosság nem tartalmaz szókártyás önértékelést és ismeretlen minősítésű választ. A forrás kliens által jelentett, szinkronizált tanulási adat, nem hiteles jelenléti vagy vizsgarendszer; vendég- és még nem szinkronizált aktivitás nem látható. A felület nem végez folyamatos oldalmegtekintés-követést. A jogosult adminnak az adatkezelési tájékoztatót és a szükséges adatkezelési alapot rendeznie kell a felhasználók, különösen gyermekek adatainak megtekintése előtt. A kezdeti lekérdezés kisebb felhasználói körre készült; nagyobb állománynál aggregált szerveroldali táblákat érdemes kialakítani.
+
+Teszt: saját adminfiók, normál második fiók, vendég, közvetlen #admin URL, jogosultság visszavonása, keresés, időszak, részletek, kijelentkezés. Az SQL-teszt szimulált Auth sémát használ, az éles Supabase konfiguráció külön ellenőrzendő.
