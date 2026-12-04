@@ -2,6 +2,7 @@ import {catalog,languages,levels,tools} from './content/catalog.js';
 import {searchLessons,comparisons} from './handbook.js';
 import {generate} from './exercises.js';
 import {createStudio} from './studio.js';
+import {createExam} from './exam-ui.js';
 import {lessonStats,learningPlan,adaptiveTasks,placementSummary,latestPlacement,latestLevelCheck} from './adaptive.js';
 import {placementTasks} from './placement.js';
 import {findVerbs,verbForms} from './verbs.js';
@@ -24,7 +25,7 @@ const meter=(num,max)=>`<div class="meter" role="progressbar" aria-label="Halad�
 const driver=localDriver({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),removeItem:key=>localStorage.removeItem(key)});
 let local=driver.read(null), data=local.state, language=data.profile.language, uid=null, client, session, recoveryMode=false;
 let onlineProblem='', syncStatus='', syncing=false, syncTimer, pendingSync=false, notification, exercise, flash, currentTool=0, selectedLevel='A1';
-const pages={home:'Áttekintés',map:'Tudástérkép',handbook:'Nyelvtani kézikönyv',coach:'Tanulási terv',placement:'Szintfelmérő',verbs:'Igeragozó',words:'Szókincstár',games:'Minijátékok',rewards:'Motiváció',lesson:'Nyelvtani akadémia',practice:'Gyakorlás',exercise:'Gyakorlás',cards:'Szókártyák',progress:'Fejlődés',profile:'Profil'};
+const pages={home:'Áttekintés',map:'Tudástérkép',handbook:'Nyelvtani kézikönyv',coach:'Tanulási terv',placement:'Szintfelmérő',verbs:'Igeragozó',words:'Szókincstár',games:'Minijátékok',rewards:'Motiváció',exam:'Nyelvvizsgafelkészítő',lesson:'Nyelvtani akadémia',practice:'Gyakorlás',exercise:'Gyakorlás',cards:'Szókártyák',progress:'Fejlődés',profile:'Profil'};
 const lessonURL=id=>'#lesson/'+id;
 const exercisesURL=(id,stage)=>'#exercise/'+id+'/'+stage;
 const route=()=>location.hash.slice(1).split('/');
@@ -59,7 +60,7 @@ async function sync(){
   $('sync-status')?.replaceChildren(syncStatus);
   try{
     await synchronize(remoteDriver(client,owner),()=>uid===owner?data:driver.read(owner).state,merged=>{
-      if(uid===owner){data=merge(data,merged);if(!exercise&&!flash&&!assessment&&!['words','games','rewards'].includes(route()[0]))language=data.profile.language;saveLocal();return data;}
+      if(uid===owner){data=merge(data,merged);if(!exercise&&!flash&&!assessment&&!['words','games','rewards','exam'].includes(route()[0]))language=data.profile.language;saveLocal();return data;}
       return merged;
     });
     if(uid===owner)syncStatus='A szinkronizálás sikerült.';
@@ -101,6 +102,7 @@ function bindAudio(){
 const say=text=>`<button class="btn" type="button" aria-label="Példamondat felolvasása" data-say="${escape(text)}">Felolvasás</button>`;
 const title=(name,summary)=>`<header><h1>${name}</h1><p class="muted">${summary}</p></header>`;
 const studio=createStudio({getContext:()=>({lang:language,events:data.events,entries:catalog[language]}),render,saveRound:saveStudioRound,escape,link,tag,meter,title,say,notice,bindAudio});
+const exam=createExam({getContext:()=>({lang:language,events:data.events}),render,saveRound:saveStudioRound,escape,title,meter,notice,speak});
 function lessonCards(lessons,completed){
   return `<div class="grid">${lessons.map(l=>`<a class="card card-link" href="${lessonURL(l.id)}">${tag(l.level+' · '+l.topic)}<h3>${l.title}</h3><span class="muted">${completed.has(l.id)?'✓ Befejezve':'Lecke megnyitása'}</span></a>`).join('')}</div>`;
 }
@@ -410,7 +412,7 @@ function render(focus=false){
   for(const lang of Object.keys(languages))$(lang).setAttribute('aria-pressed',String(lang===language));
   if(!known){main.innerHTML=title('A lap nem található','A lecke ezen a nyelven nem érhető el.')+link('#map','Tudástérkép','primary');}
   else{
-    const template={home,map:mapView,handbook,coach,placement,verbs,words:studio.words,games:studio.games,rewards:studio.rewards,lesson:()=>lessonView(l),practice,exercise:()=>exerciseView(l,stage),cards:()=>cards(l),progress,profile};
+    const template={home,map:mapView,handbook,coach,placement,verbs,words:studio.words,games:studio.games,rewards:studio.rewards,exam:exam.view,lesson:()=>lessonView(l),practice,exercise:()=>exerciseView(l,stage),cards:()=>cards(l),progress,profile};
     main.innerHTML=template[view]();
     if(view==='profile')bindProfile();
     if(view==='handbook')bindHandbook();
@@ -418,6 +420,7 @@ function render(focus=false){
     if(view==='verbs')bindVerbs();
     if(view==='words')studio.bindWords(main);
     if(view==='games')studio.bindGames(main,speak);
+    if(view==='exam')exam.bind(main);
     if(view==='exercise')bindExercise(l,stage);
     if(view==='cards')bindCards(l);
     if(view==='map'){
@@ -439,13 +442,13 @@ function onSession(event,active){
   if(owner===uid){if(recoveryMode)render();return;}
   clearTimeout(syncTimer);pendingSync=false;syncStatus='';uid=owner;
   if(!owner)recoveryMode=false;
-  local=driver.read(uid);data=local.state;language=data.profile.language;exercise=null;flash=null;assessment=null;studio.reset();selectedLevel='A1';currentTool=0;
+  local=driver.read(uid);data=local.state;language=data.profile.language;exercise=null;flash=null;assessment=null;studio.reset();exam.reset();selectedLevel='A1';currentTool=0;
   render();
   if(uid){pendingSync=true;sync();}
 }
 for(const lang of Object.keys(languages))$(lang).onclick=()=>{
   if(language===lang)return;
-  language=lang;exercise=null;flash=null;assessment=null;studio.reset();currentTool=0;selectedLevel='A1';changeProfile({language});render();
+  language=lang;exercise=null;flash=null;assessment=null;studio.reset();exam.reset();currentTool=0;selectedLevel='A1';changeProfile({language});render();
 };
 function setTheme(theme){
   document.documentElement.dataset.theme=theme;
@@ -455,7 +458,7 @@ function setTheme(theme){
 }
 try{if(localStorage.getItem('lingvoria:theme')==='light')setTheme('light');}catch{}
 $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-window.addEventListener('hashchange',()=>{if(location.hash==='#main'){main.focus();return;}exercise=null;flash=null;assessment=null;studio.reset();window.speechSynthesis?.cancel();render(true);});
+window.addEventListener('hashchange',()=>{if(location.hash==='#main'){main.focus();return;}exercise=null;flash=null;assessment=null;studio.reset();exam.reset();window.speechSynthesis?.cancel();render(true);});
 window.addEventListener('online',sync);
 window.addEventListener('focus',()=>{if(uid)sync();});
 render();

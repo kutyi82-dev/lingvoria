@@ -17,3 +17,6 @@ main{width:min(100%,1200px);margin:auto;padding:28px 25px 55px}main:focus{outlin
 
 /* Expanded studio navigation stays usable on short screens. */
 @media(min-width:651px){.sidebar nav{overflow-y:auto;min-height:0;overscroll-behavior:contain}.brand,.side-note{flex-shrink:0}}
+
+/* Vizsgafelület: a rádiógomb és jelölőnégyzet ne örökölje a szövegmező teljes szélességét. */
+.exam-options{border:0;padding:0;margin:12px 0;min-width:0}.exam-option{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;cursor:pointer}.exam-option:has(input:checked){border-color:var(--accent);background:var(--accent-bg)}.exam-option input,input[type=checkbox]{width:20px;min-width:20px;height:20px;min-height:20px;margin:0 6px 0 0;padding:0;accent-color:var(--accent);vertical-align:middle;flex-shrink:0}textarea{width:100%;min-height:150px;resize:vertical;font:inherit;background:var(--base);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px}textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}#exam-clock{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
