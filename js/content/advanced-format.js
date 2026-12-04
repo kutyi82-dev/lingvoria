@@ -6,8 +6,8 @@ export function advanced(level,rows){
     const fill=([prompt,answer,explanation])=>t('fill',prompt,Array.isArray(answer)?answer:[answer],explanation);
     const [wrong,right,reason]=mistake;
     lessons.push(lesson([id,title,topic,why,rules,examples.map(([s,h])=>[h,s]),examples,mistake,
-      [fill(questions[0]),t('fix','Javítsd: '+wrong,[right],reason),fill(questions[1])],
-      [fill(questions[2]),fill(questions[3]),fill(questions[4])]],level));
+      [fill(questions[0]),t('fix','Javítsd: '+wrong,[right],reason)],
+      [fill(questions[1]),fill(questions[2]),fill(questions[3]),fill(questions[4])]],level));
     const [prompt,answer,distractors,explanation]=check;
     assessment.push([level,id,prompt,answer,distractors,explanation]);
   }
