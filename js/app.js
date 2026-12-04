@@ -31,7 +31,7 @@ const route=()=>location.hash.slice(1).split('/');
 const getLesson=id=>catalog[language].find(item=>item.id===id);
 const stat=()=>metrics(data,language);
 const skills=()=>lessonStats(catalog[language],data.events,language);
-const plan=()=>learningPlan(skills(),data.profile.target);
+const plan=()=>learningPlan(skills(),data.profile.target,5,latestPlacement(data.events,language)?.startLevel??null);
 const difficultyLabel={guided:'Segített',standard:'Normál',challenge:'Haladó'};
 const dateLabel=ms=>new Date(ms).toLocaleDateString('hu-HU');
 function notice(message){
