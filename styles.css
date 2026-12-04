@@ -14,3 +14,6 @@ main{width:min(100%,1200px);margin:auto;padding:28px 25px 55px}main:focus{outlin
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .grammar-track{position:relative;isolation:isolate}.grammar-track::before{content:'';position:absolute;inset:50% 0 auto;height:1px;background:var(--line);z-index:-1}.structure{display:flex;flex-wrap:wrap;gap:7px}.structure span{padding:5px 10px;border-radius:6px;background:var(--panel2)}.structure span:nth-child(2){color:var(--accent);border:1px solid var(--accent)}
+
+/* Expanded studio navigation stays usable on short screens. */
+@media(min-width:651px){.sidebar nav{overflow-y:auto;min-height:0;overscroll-behavior:contain}.brand,.side-note{flex-shrink:0}}
