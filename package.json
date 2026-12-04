@@ -1,10 +1,10 @@
 {
   "name": "lingvoria",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --check js/app.js && node --check js/studio.js && node --check js/exam-ui.js && node --test",
+    "test": "node --check js/app.js && node --check js/studio.js && node --check js/exam-ui.js && node --check js/admin.js && node --test",
     "start": "node scripts/serve.mjs"
   }
 }
