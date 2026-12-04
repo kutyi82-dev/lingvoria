@@ -2,7 +2,8 @@ import {en} from './en.js';
 import {de} from './de.js';
 import {enA2} from './en-a2.js';
 import {deA2} from './de-a2.js';
-export const catalog = {en:[...en,...enA2],de:[...de,...deA2]};
+import {enrichLessons} from './a1-notes.js';
+export const catalog = {en:[...enrichLessons('en',en),...enA2],de:[...enrichLessons('de',de),...deA2]};
 export const languages = {en:'Angol',de:'Német'};
 export const levels = ['A0','A1','A2','B1','B2','C1'];
 export const tools = {
