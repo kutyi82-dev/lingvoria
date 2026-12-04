@@ -35,7 +35,7 @@ export function metrics(data,language,now=new Date()) {
     const date=new Date(now);date.setDate(date.getDate()-6+i);
     const key=dayKey(date);return {key,seconds:events.filter(e=>e.day===key).reduce((s,e)=>s+e.seconds,0)};
   });
-  const errors=events.slice().sort((a,b)=>b.at-a.at).flatMap(e=>e.answers.filter(a=>a.status==='incorrect').map(a=>({...a,lesson:e.lesson})));
+  const errors=events.filter(e=>e.mode!=='vocabulary').sort((a,b)=>b.at-a.at).flatMap(e=>e.answers.filter(a=>a.status==='incorrect').map(a=>({...a,lesson:e.lesson})));
   return {events,completed,days,errors,seconds:events.reduce((sum,e)=>sum+e.seconds,0)};
 }
 const key=id=>'lingvoria:1:'+(id||'guest');
