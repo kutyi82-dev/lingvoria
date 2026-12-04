@@ -1,0 +1,33 @@
+// Magyar anyanyelvű tanulóknak: a meglévő leckeazonosítók és feladatok változatlanok.
+const notes={
+en:{
+be:['A magyar „Ő tanár” mondatban nincs kiejtett létige; az angol She is a teacher mondatban az is kötelező. Az angolban az alany sem hagyható el egyszerű kijelentésben.','Kérdésnél nem kell do: Is she a teacher? Tagadásnál is not, nem does not be.'],
+articles:['Az a/an nem a magyar „egy” számnév minden használatának megfelelője: foglalkozásnál is kell (She is a doctor), de többes számban nem állhat.','A the közösen azonosítható dolgot is jelölhet első említéskor: Close the door. Általános jelentésű többes számnál gyakran nincs névelő: Dogs are friendly.'],
+plural:['Az -s végződés hangja lehet /s/ (books), /z/ (dogs) vagy /ɪz/ (buses). A helyesírás és a kiejtés nem ugyanaz.','A child → children nem követi az általános mintát. Az information megszámlálhatatlan, ezért a „two informations” helyett two pieces of information áll.'],
+present:['He works, de they work. A jelen idő -s végződése csak egyes szám harmadik személyben jelenik meg kijelentésben.','Az always, usually, often többnyire a főige előtt áll: I often read. A be után áll: She is always ready.'],
+do:['A do/does segédige viseli a jelen idő és a személy nyelvtani jelölését, ezért a főige már nem kap -s végződést: Does he work?','A do-nak lehet önálló jelentése is: What do you do? Az első do segédige, a második főige. A létigével és can-nel nem használjuk ezt a kérdésképzést.'],
+continuous:['A be itt segédige, az -ing alak együtt alkotja az igeidőt. A „She working” hiányos, a „She is work” rossz alakot használ.','Make → making (néma e kiesik), run → running (mássalhangzó kettőződik), study → studying. Az -ing önmagában még nem jelent folyamatos igeidőt.'],
+can:['A can minden személy mellett ugyanaz: I can, she can. Utána nincs to és nincs -s.','Kérdés: Can you swim? Tagadás: cannot vagy can’t. Udvarias kérésben is használható: Can you help me?'],
+there:['A there is/are létezést, jelenlétet mutat be; nem a helyhatározói „ott” szóval azonos minden esetben. There is a book on the table.','Egyes számú vagy megszámlálhatatlan főnévhez is, többeshez are: There is some water. There are two cups.'],
+quantifiers:['Some általában kijelentésben, any gyakran tagadásban és semleges kérdésben áll. A választás nem merev: kínálásnál természetes a Would you like some tea?','Many megszámlálható többes számhoz, much megszámlálhatatlanhoz: many books, much water. A lot of mindkettővel használható.'],
+'past-be':['Was: I/he/she/it; were: you/we/they. Az angol you egy személyt jelölve is were alakot kap.','A létige múlt idejében nincs did: Were you at home? She was not there. A főigék egyszerű múltjának kérdése másképp épül.'],
+past:['Kijelentésben a múlt alakja áll (went, worked), kérdésben és tagadásban a did hordozza a múltat, ezért a főige alapalakú: Did you go?','A szabályos -ed hangja lehet /t/, /d/ vagy /ɪd/. A rendhagyó igék múlt alakját külön meg kell tanulni.'],
+'going-to':['A going to előzetes szándékot vagy látható bizonyítékot fejezhet ki, de a be ragozása mindig az alanyhoz igazodik.','A going to után álló főige különbözteti meg a tervet az úticéltól: I am going to visit London / I am going to London.']
+},
+de:{
+personal:['Az er/sie/es nemcsak személyeket helyettesít: der Tisch → er, die Lampe → sie, das Buch → es. A nyelvtani nem dönt.','A sie alak lehet egyes vagy többes szám; a ragozott ige segít: sie kommt (ő jön), sie kommen (ők jönnek). Az udvarias Sie nagybetűs.'],
+sein:['A magyar jelen idejű névszói állítmányból gyakran hiányzik a létige, a németben kötelező: Er ist Lehrer. Foglalkozás egyszerű megnevezésekor gyakran nincs névelő.','Eldöntendő kérdésben a sein kerül előre: Bist du müde? Tagadás: Ich bin nicht müde.'],
+haben:['A magyar „Van egy kutyám” birtokosa németül az alany: Ich habe einen Hund. A birtokolt főnév rendszerint tárgyesetű.','Az er/sie/es alakja hat, a du alakja hast. A haben állandósult kifejezésekben is szerepel: Hunger haben, Zeit haben.'],
+present:['A ragozási sor rendszerint -e, -st, -t, -en, -t, -en. Egyes töveknél kiejtést segítő e jelenik meg: du arbeitest.','Néhány erős igénél du és er/sie/es mellett tőhangváltás van: fahren → du fährst, er fährt; wir fahren.'],
+articles:['A nyelvtani nem nem vezethető le megbízhatóan a magyar jelentésből. A főnevet névelővel és többes számmal együtt tanuld: der Tisch – die Tische.','A névelő nemcsak határozottságot, hanem nemet, számot és esetet is jelez. A die lehet nőnemű egyes vagy többes számú alak.'],
+acc:['A hímnemű névelő változása különösen feltűnő: der → den, ein → einen. A nőnemű és semleges névelő alany- és tárgyesete azonos.','Az esetet az ige vagy az elöljárószó vonzata is megszabhatja. Ich sehe den Mann: den Mann tárgy; Ich helfe dem Mann: a helfen részes esetet kér.'],
+dat:['A határozott névelők Dativban: dem, der, dem, den. Többes számban a főnév gyakran -n végződést kap (mit den Kindern), ha még nincs -n vagy -s a végén.','Nem minden magyar „-nak/-nek” végződésű szerkezet felel meg Dativnak. A vonzatot külön tanuld: mit + Dativ, für + Akkusativ.'],
+negation:['A kein a határozatlan névelős vagy névelő nélküli főnevet tagadja: Ich habe kein Auto. Ragozása az ein mintáját követi.','A nicht helye attól függ, mit tagadunk: Ich komme heute nicht (a cselekvést), nicht heute, sondern morgen (az időpontot).'],
+v2:['A második hely mondatrészt jelent, nem második szót: Am frühen Morgen trinke ich Kaffee. Az egész időhatározó az első mondatrész.','Az eldöntendő kérdésben az ige első helyen áll: Trinkst du Kaffee? Kérdőszavas kérdésnél a kérdőszó után következik: Wann kommst du?'],
+separable:['A főmondatban a ragozott igető és az elváló igekötő mondatkeretet alkot: Ich stehe um sieben auf. A szótári alak aufstehen.','Módbeli segédige után az egész alapalak a mondat végére kerül: Ich muss früh aufstehen. Mellékmondatban a ragozott alak egyben áll: weil ich früh aufstehe.'],
+modal:['A ragozott módbeli segédige a főmondat második helyén, a főige alapalakja a mondat végén áll: Ich kann heute nicht kommen.','A müssen szükségesség, a dürfen engedély. Nem szabad = nicht dürfen; nem muszáj = nicht müssen.'],
+perfect:['A Perfekt két részből áll: haben/sein ragozott alakja és Partizip II. Főmondatban ez utóbbi rendszerint a mondat végén áll.','A sein gyakori helyváltoztatásnál és állapotváltozásnál (gegangen, eingeschlafen), de az igét és segédigéjét együtt érdemes megtanulni. Nem minden mozgással kapcsolatos ige kér sein-t.']
+}};
+export function enrichLessons(lang,entries){
+  return entries.map(l=>notes[lang]?.[l.id]?{...l,rules:[...l.rules,...notes[lang][l.id]]}:l);
+}
