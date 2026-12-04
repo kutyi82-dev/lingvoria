@@ -2,29 +2,45 @@
 import {TURNSTILE_SITE_KEY} from './config.js';
 
 const scriptURL='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-let loading;
-export function loadTurnstile(){
-  if(loading)return loading;
-  if(window.turnstile?.render&&window.turnstile?.ready)return new Promise(resolve=>window.turnstile.ready(()=>resolve(window.turnstile)));
-  if(!loading)loading=new Promise((resolve,reject)=>{
-    const script=document.createElement('script');
-    script.src=scriptURL;script.async=true;
-    const timer=setTimeout(()=>fail(),15000);
-    function fail(){
-      clearTimeout(timer);script.remove();
-      reject(new Error('Turnstile unavailable'));
-    }
-    script.onerror=fail;
-    script.onload=()=>{
-      if(!window.turnstile?.ready){fail();return;}
-      window.turnstile.ready(()=>{
-        clearTimeout(timer);resolve(window.turnstile);
-      });
-    };
-    document.head.append(script);
-  }).catch(error=>{loading=undefined;throw error;});
-  return loading;
+let nextCallback=0;
+
+// Cloudflare's documented onload query callback signals API readiness.
+// Do not use turnstile.ready() with an asynchronously loaded script.
+export function createTurnstileLoader(getWindow=()=>window,getDocument=()=>document,timeoutMs=15000){
+  let loading;
+  return function load(){
+    if(loading)return loading;
+    loading=new Promise((resolve,reject)=>{
+      const win=getWindow(),doc=getDocument();
+      const script=doc.createElement('script');
+      const callbackName='lingvoriaTurnstileLoaded'+(++nextCallback);
+      let settled=false;
+      const timer=setTimeout(()=>fail(new Error('Turnstile load timed out')),timeoutMs);
+      function cleanup(){
+        clearTimeout(timer);
+        script.onerror=null;
+        delete win[callbackName];
+      }
+      function fail(error){
+        if(settled)return;
+        settled=true;cleanup();script.remove();reject(error);
+      }
+      win[callbackName]=()=>{
+        if(settled)return;
+        if(typeof win.turnstile?.render!=='function'){
+          fail(new Error('Turnstile API unavailable'));return;
+        }
+        settled=true;cleanup();resolve(win.turnstile);
+      };
+      script.src=scriptURL+'&onload='+callbackName;
+      script.async=true;
+      script.onerror=()=>fail(new Error('Turnstile script failed to load'));
+      try{doc.head.append(script);}catch(error){fail(error);}
+    }).catch(error=>{loading=undefined;throw error;});
+    return loading;
+  };
 }
+export const loadTurnstile=createTurnstileLoader();
 
 export const captchaConfigured=Boolean(TURNSTILE_SITE_KEY);
 
