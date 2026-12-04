@@ -12,12 +12,12 @@ export function lessonStats(entries,events,lang,now=Date.now()){
     let streak=0;
     for(const e of rounds){
       const known=e.answers.filter(a=>a.status!=='unknown');
-      if(e.mode==='placement')continue;
+      if(['placement','levelcheck'].includes(e.mode))continue;
       streak=known.length>=2&&known.filter(a=>a.status==='correct').length/known.length>=.8?streak+1:0;
     }
     const interval=[1,3,7,14,30][Math.min(4,Math.max(0,streak-1))];
     const dueAt=last?last.at+interval*DAY:null;
-    const mastered=recent.length>=4&&accuracy>=.85&&rounds.filter(e=>e.mode!=='placement').length>=2;
+    const mastered=recent.length>=4&&accuracy>=.85&&rounds.filter(e=>!['placement','levelcheck'].includes(e.mode)).length>=2;
     return {lesson,attempts:recent.length,accuracy,mastered,dueAt,due:dueAt!==null&&dueAt<=now,streak,lastAt:last?.at??null,
       weak:accuracy!==null&&accuracy<.75, difficulty:accuracy===null||accuracy<.6?'guided':accuracy>=.85&&recent.length>=3?'challenge':'standard'};
   });
@@ -47,13 +47,13 @@ export function adaptiveTasks(lesson,stat,events,lang,random=Math.random){
     hint:difficulty==='guided'?lesson.rules[0]:''}));
 }
 export function placementSummary(answers){
-  const levels=['A1','A2'].map(level=>{
+  const levels=['A1','A2','B1','B2'].map(level=>{
     const group=answers.filter(a=>a.level===level);
     const correct=group.filter(a=>a.status==='correct').length;
     return {level,total:group.length,correct,rate:group.length?correct/group.length:null};
   });
-  const [a1,a2]=levels;
-  const start=a1.rate===null||a1.rate<.75?'A1':a2.rate===null||a2.rate<.75?'A2':'A2 ismétlés / továbblépés';
+  const first=levels.find(l=>l.rate===null||l.rate<.75);
+  const start=first?(first.rate===null?first.level+' felmérése javasolt':first.level):'B2 ismétlés / továbblépés';
   return {levels,start};
 }
 export function latestPlacement(events,lang){
@@ -61,4 +61,11 @@ export function latestPlacement(events,lang){
   if(!runs.length)return null;
   const run=runs.filter(e=>e.runId===runs[0].runId);
   return {at:runs[0].at,...placementSummary(run.flatMap(e=>e.answers.map(a=>({...a,level:e.level}))))};
+}
+
+export function latestLevelCheck(events,lang,level){
+  const runs=events.filter(e=>e.lang===lang&&e.mode==='levelcheck'&&e.level===level&&typeof e.runId==='string').sort((a,b)=>b.at-a.at||b.id.localeCompare(a.id));
+  if(!runs.length)return null;
+  const answers=runs.filter(e=>e.runId===runs[0].runId).flatMap(e=>e.answers);
+  return {at:runs[0].at,total:answers.length,correct:answers.filter(a=>a.status==='correct').length};
 }
