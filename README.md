@@ -54,3 +54,15 @@ Hivatalos leírások: [API-kulcsok](https://supabase.com/docs/guides/api/api-key
 - `.github/workflows/test.yml` – automatikus Node.js és PostgreSQL ellenőrzés.
 
 A vendégmódot és az SQL-védelmet az automatikus tesztek élő Supabase projekt nélkül is ellenőrzik. A valódi e-mail-kézbesítés és a teljes online bejelentkezési folyamat a projekt konfigurálása után ellenőrizhető. Az 1.0 tananyaga nem teljes nyelvvizsga-felkészítő.
+
+## CAPTCHA (Cloudflare Turnstile)
+
+A `js/config.js` fájlban szereplő TURNSTILE_SITE_KEY nyilvános, a Cloudflare titkos kulcsát kizárólag a Supabase Authentication Bot and Abuse Protection beállításában szabad tárolni. A widget az online fiók bejelentkezési, regisztrációs és jelszó-visszaállítási űrlapján jelenik meg; a vendégmódhoz és a meglévő munkamenethez nem kell CAPTCHA. Az ellenőrzés sikertelenségekor a fiókműveletek blokkolva maradnak, újrapróbálkozás lehetséges. Minden kérés után új ellenőrzés szükséges.
+
+Élesítési sorrend:
+1. A GitHub Pages közzététele után ellenőrizd az éles Profil oldalon a widget sikeres megjelenését és egy fiókműveletet, még kikapcsolt szerveroldali CAPTCHA mellett.
+2. A Supabase Authentication beállításaiban válaszd a Turnstile szolgáltatót, add meg a titkos kulcsot, majd engedélyezd és mentsd a CAPTCHA-védelmet.
+3. Friss böngészőablakból ellenőrizd a bejelentkezést, regisztrációt és jelszó-visszaállítást. A meglévő profiladatokat ne töröld. Ha a hitelesítés hibás, ellenőrizd a kulcspárt és a hostname beállítását; szükség esetén ideiglenesen kapcsold ki a szerveroldali CAPTCHA-védelmet a hiba javításáig.
+4. A produkciós Site Key csak az engedélyezett hostname-en használható. Helyi fejlesztéshez külön tesztprojektet és a Cloudflare dokumentált tesztkulcsait használj; éles Supabase-ben ne állíts be tesztkulcsot.
+
+A `test/captcha.test.js` szimulált widgettel és Auth adapterrel ellenőrzi a kliens viselkedését, nem helyettesíti a valódi Cloudflare–Supabase integrációs tesztet.
